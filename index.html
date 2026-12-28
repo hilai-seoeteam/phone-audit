@@ -592,6 +592,7 @@
     const STORAGE_KEY_INSPECTOR = 'hilai_phone_audit_inspector_v1';
     const STORAGE_KEY_MASTER_CACHE = 'hilai_phone_audit_master_cache_v1';
     const SESSION_KEY_AUTH_USER = 'hilai_phone_audit_auth_user_v1';
+    const SESSION_KEY_AUTH_TOKEN = 'hilai_phone_audit_auth_token_v1';
 
     // 所有品牌、分店、題庫、稽核人員與檢視紀錄均由 Google 試算表即時讀取（不預先寫死於程式碼中）
     let BRANDS = [];
@@ -629,6 +630,7 @@
       gasUrl: DEFAULT_GAS_URL,
       inspector: '',
       isAuthenticated: false,
+      authToken: '',
       recordsByPeriod: {}, // { '2026_11-12': { storeId: { brand, store, datetime, answers, notes, inspector } } }
       storesByPeriod: {},  // { '2026_11-12': [ { id, brand, store, region }, ... ] } 依各期試算表實際清單呈現
       draft: null, // 當前表單編輯中草稿
@@ -1034,7 +1036,31 @@
       } catch (parseErr) {
         throw new Error('GAS 回傳非 JSON 格式，請確認部署權限已設為「所有人」且網址結尾為 /exec');
       }
+      if (data && data.code === 'UNAUTHORIZED') {
+        handleUnauthorizedSession(data.error);
+      }
       return data;
+    }
+
+    function handleUnauthorizedSession(msg) {
+      state.isAuthenticated = false;
+      state.inspector = '';
+      state.authToken = '';
+      safeSessionSet(SESSION_KEY_AUTH_USER, null);
+      safeSessionSet(SESSION_KEY_AUTH_TOKEN, null);
+      const badge = document.getElementById('headerUserBadge');
+      if (badge) {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }
+      const overlay = document.getElementById('authOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+      const errBox = document.getElementById('authErrorBox');
+      const errText = document.getElementById('authErrorText');
+      if (errBox && errText) {
+        errText.textContent = msg || '登入憑證已過期，請重新輸入密碼驗證';
+        errBox.classList.remove('hidden');
+      }
     }
 
     function isDraftTrackingOnly() {
@@ -1679,7 +1705,7 @@
         if (isGasNativeEnv()) {
           data = await callGasNative('apiGetPeriodData', period);
         } else {
-          data = await callGasApi(state.gasUrl, 'getPeriodData', { period }, 'GET');
+          data = await callGasApi(state.gasUrl, 'getPeriodData', { period, token: state.authToken }, 'POST');
         }
         if (!data || !data.ok) throw new Error((data && data.error) || '讀取失敗');
 
@@ -1854,7 +1880,8 @@
           } else {
             data = await callGasApi(state.gasUrl, 'saveRecord', {
               period: state.period,
-              record: recordPayload
+              record: recordPayload,
+              token: state.authToken
             }, 'POST');
           }
           if (!data || !data.ok) throw new Error((data && data.error) || '寫入失敗');
@@ -1908,7 +1935,8 @@
             data = await callGasApi(state.gasUrl, 'clearRecord', {
               period: state.period,
               brand: storeObj.brand,
-              store: storeObj.store
+              store: storeObj.store,
+              token: state.authToken
             }, 'POST');
           }
           if (!data || !data.ok) throw new Error((data && data.error) || '清除失敗');
@@ -2147,7 +2175,7 @@
           }
 
           input.value = '';
-          await completeAuthentication(result.name);
+          await completeAuthentication(result.name, result.token || '');
           showToast(`歡迎回來，${result.name}！已完成身分驗證`, 'success');
         } catch (err) {
           errText.textContent = err.message || '驗證失敗，請重試';
@@ -2163,7 +2191,9 @@
       document.getElementById('logoutBtn').addEventListener('click', () => {
         state.isAuthenticated = false;
         state.inspector = '';
+        state.authToken = '';
         safeSessionSet(SESSION_KEY_AUTH_USER, null);
+        safeSessionSet(SESSION_KEY_AUTH_TOKEN, null);
         document.getElementById('headerUserBadge').classList.add('hidden');
         document.getElementById('headerUserBadge').classList.remove('flex');
         document.getElementById('inspectorDisplay').value = '';
@@ -2477,9 +2507,13 @@
       if (el) el.classList.add('hidden');
     }
 
-    async function completeAuthentication(inspectorName) {
+    async function completeAuthentication(inspectorName, authToken = '') {
       state.isAuthenticated = true;
       state.inspector = inspectorName;
+      if (authToken) {
+        state.authToken = authToken;
+        safeSessionSet(SESSION_KEY_AUTH_TOKEN, authToken);
+      }
       safeSessionSet(SESSION_KEY_AUTH_USER, inspectorName);
       safeStorageSet(STORAGE_KEY_INSPECTOR, inspectorName);
 
@@ -2555,10 +2589,11 @@
         cloudSetupWrap.classList.toggle('hidden', isGasNativeEnv() || Boolean(state.gasUrl));
       }
 
-      // 檢查本次瀏覽器工作階段是否已驗證過
+      // 檢查本次瀏覽器工作階段是否已驗證過（外部 GitHub 模式須同時具備有效憑證）
       const sessionUser = safeSessionGet(SESSION_KEY_AUTH_USER, '');
-      if (sessionUser && (isGasNativeEnv() || state.gasUrl)) {
-        completeAuthentication(sessionUser);
+      const sessionToken = safeSessionGet(SESSION_KEY_AUTH_TOKEN, '');
+      if (sessionUser && (isGasNativeEnv() || (state.gasUrl && sessionToken))) {
+        completeAuthentication(sessionUser, sessionToken);
       } else {
         document.getElementById('authOverlay').classList.remove('hidden');
         setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
