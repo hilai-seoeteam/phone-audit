@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>漢來美食｜服務稽核電話檢視</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="電話檢視" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E293B'/%3E%3Cpath d='M22 18h6l3 8-4 3a20 20 0 0 0 8 8l3-4 8 3v6a4 4 0 0 1-4 4C27 46 18 37 18 22a4 4 0 0 1 4-4z' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            burgundy: {
+              50: '#F3F6F4',
+              100: '#EDF2EE',
+              200: '#C8D6CC',
+              600: '#678070',
+              700: '#5A7263',
+              800: '#4A5F52',
+              900: '#2F3E35',
+            },
+            warm: {
+              50: '#F7F5F0',
+              100: '#EFECE6',
+              200: '#E5E0D8',
+              800: '#475569',
+              900: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1E293B;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #EFECE6;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #C8D6CC;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #A4B8AA;
+    }
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInSlide 0.2s ease-out;
+    }
+    /* iPhone / iOS Safari 觸控流暢度與版面優化 */
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+    button, a, select, input, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 40px;
+      max-width: 100%;
+    }
+    @media (max-width: 640px) {
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    .safe-bottom {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    /* 限制頁面複製、選取與拖移（保留輸入框與下拉選單可正常操作） */
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    img, a, svg {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col overflow-x-hidden">
+
+  <!-- 密碼驗證登入畫面（未驗證前鎖定系統） -->
+  <div id="authOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-[#EDEAE3] via-[#F7F5F0] to-[#E6ECE8] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-warm-200 max-w-md w-full overflow-hidden animate-fade-in">
+      <div class="bg-[#FCFBF8] border-b border-warm-200 px-6 py-7 text-center text-warm-900">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#1E293B] flex items-center justify-center shadow-xs">
+          <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+        </div>
+        <h2 class="text-xl font-bold tracking-tight text-warm-900">漢來美食｜服務稽核電話檢視</h2>
+      </div>
+      <form id="authForm" class="p-6 space-y-4">
+        <div>
+          <label for="authPasswordInput" class="block text-xs font-semibold text-warm-900 mb-1.5">
+            SEOE同仁密碼
+          </label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-warm-800/45 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="authPasswordInput" type="password" inputmode="numeric" autocomplete="off" placeholder="請輸入密碼" class="w-full pl-10 pr-11 py-3 text-base tracking-widest bg-warm-50 border border-warm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-burgundy-600/35 focus:bg-white" />
+            <button id="toggleAuthPwdBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-warm-800/50 hover:text-warm-900" title="顯示或隱藏密碼">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="authErrorText">密碼錯誤</span>
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="authSubmitLabel">驗證並進入系統</span>
+        </button>
+
+        <div id="authCloudSetupWrap" class="hidden pt-1 text-center">
+          <button id="authOpenSettingsBtn" type="button" class="text-xs font-medium text-burgundy-700 hover:underline">
+            尚未連線至雲端清單？點此設定 GAS 網址
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- 資料同步中提示視窗 -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-[#1E293B]/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl px-8 py-7 max-w-xs w-full text-center animate-fade-in">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-burgundy-100 border-t-burgundy-700 animate-spin"></div>
+      <p class="text-base font-bold text-warm-900">資料同步中，請稍後😉</p>
+    </div>
+  </div>
+
+  <!-- 頂部導覽列（與 SEOE 團隊首頁同色系：極淺米白 + 深海藍黑圖示底框 + 莫蘭迪鼠尾草綠） -->
+  <header class="sm:sticky sm:top-0 z-30 bg-[#FCFBF8] text-warm-900 border-b border-warm-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#1E293B] flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="phone-call" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-warm-900 truncate">漢來美食｜服務稽核電話檢視</h1>
+            <span id="syncModeBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              尚未連線雲端
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 雙月期別選擇（年份與雙月分開） -->
+        <div class="flex items-center bg-warm-50 border border-warm-200 rounded-lg px-2.5 py-1.5 gap-1.5">
+          <i data-lucide="calendar" class="w-4 h-4 text-burgundy-700 shrink-0"></i>
+          <label for="yearSelect" class="sr-only">選擇年份</label>
+          <select id="yearSelect" class="bg-transparent text-warm-900 text-sm font-medium focus:outline-none cursor-pointer pr-1">
+            <!-- 由 initYearDropdown() 依當下系統年份動態產生（2026 起自動延伸至明年） -->
+          </select>
+          <span class="text-warm-200 text-xs">|</span>
+          <label for="bimonthSelect" class="sr-only">選擇雙月期別</label>
+          <select id="bimonthSelect" class="bg-transparent text-warm-900 text-sm font-medium focus:outline-none cursor-pointer pr-1">
+            <option value="01-02" class="text-warm-900">1-2 月</option>
+            <option value="03-04" class="text-warm-900">3-4 月</option>
+            <option value="05-06" class="text-warm-900">5-6 月</option>
+            <option value="07-08" class="text-warm-900">7-8 月</option>
+            <option value="09-10" class="text-warm-900">9-10 月</option>
+            <option value="11-12" class="text-warm-900" selected>11-12 月</option>
+          </select>
+        </div>
+
+        <!-- 視圖切換 -->
+        <div class="flex bg-warm-100 p-1 rounded-lg border border-warm-200">
+          <button id="tabFormBtn" type="button" class="px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors bg-burgundy-700 text-white shadow-xs flex items-center gap-1.5">
+            <i data-lucide="clipboard-edit" class="w-3.5 h-3.5"></i>
+            建檔作業
+          </button>
+          <button id="tabOverviewBtn" type="button" class="px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors text-warm-800 hover:text-warm-900 flex items-center gap-1.5">
+            <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+            本期總覽
+          </button>
+        </div>
+
+        <!-- 已認證人員與登出按鈕 -->
+        <div id="headerUserBadge" class="hidden items-center gap-1.5 bg-burgundy-100 border border-burgundy-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-burgundy-700 shrink-0"></i>
+          <span id="headerUserName" class="font-semibold text-burgundy-900"></span>
+          <button id="logoutBtn" type="button" class="ml-1 pl-1.5 border-l border-burgundy-200 text-warm-800 hover:text-warm-900 text-xs font-medium transition-colors" title="切換檢視人員">
+            登出
+          </button>
+        </div>
+
+        <!-- GAS 設定按鈕 -->
+        <button id="openSettingsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-warm-100 hover:bg-warm-200 border border-warm-200 text-warm-900 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5" title="設定 Google Apps Script 連線">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">雲端連線</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- 視圖一：電話檢視建檔作業 -->
+    <section id="viewForm" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch">
+
+      <!-- 左側：分店進度與快速切換（桌機版自動與右側表單等高對齊） -->
+      <aside class="lg:col-span-4 lg:relative">
+        <div class="bg-white rounded-2xl shadow-sm border border-warm-200 overflow-hidden flex flex-col lg:absolute lg:inset-0">
+          <div class="p-4 border-b border-warm-200 bg-gradient-to-br from-burgundy-50 to-white shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-warm-900 flex items-center gap-1.5">
+              <i data-lucide="store" class="w-4 h-4 text-burgundy-700"></i>
+              本期檢視進度
+            </h2>
+            <span id="sidebarProgressText" class="text-xs font-bold text-burgundy-700 bg-burgundy-100 px-2 py-0.5 rounded-full">0 / 0 店</span>
+          </div>
+          <div class="w-full h-2.5 bg-warm-200 rounded-full overflow-hidden mb-3">
+            <div id="sidebarProgressBar" class="h-full bg-burgundy-700 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- 狀態快速篩選 -->
+          <div class="grid grid-cols-4 gap-1 mb-2.5">
+            <button type="button" data-status-filter="all" class="status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-burgundy-700 text-white transition-colors">全部 (0)</button>
+            <button type="button" data-status-filter="pending" class="status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-warm-100 text-warm-800 hover:bg-warm-200 transition-colors">未檢視 (0)</button>
+            <button type="button" data-status-filter="tracking" class="status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-warm-100 text-warm-800 hover:bg-warm-200 transition-colors">追蹤中 (0)</button>
+            <button type="button" data-status-filter="done" class="status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-warm-100 text-warm-800 hover:bg-warm-200 transition-colors">已完成 (0)</button>
+          </div>
+
+          <!-- 品牌篩選下拉 + 搜尋 -->
+          <div class="flex gap-2">
+            <select id="sidebarBrandFilter" class="flex-1 text-xs bg-white border border-warm-200 rounded-lg px-2.5 py-1.5 text-warm-900 focus:outline-none focus:ring-2 focus:ring-burgundy-600/30">
+              <option value="all">全部品牌</option>
+            </select>
+            <button id="nextPendingBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-700 border border-burgundy-200 text-xs font-semibold transition-colors flex items-center gap-1" title="跳至下一家尚未檢視的分店">
+              下一家
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+          <!-- 分店清單 -->
+          <div id="storeListContainer" class="divide-y divide-warm-100 max-h-[320px] lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto custom-scroll">
+            <!-- JS 動態產生 -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右側：電話檢視填寫表單 -->
+      <div class="lg:col-span-8">
+
+        <!-- 尚未選取分店時的空白引導畫面 -->
+        <div id="emptyStorePrompt" class="bg-white rounded-2xl shadow-sm border border-warm-200 min-h-[200px] lg:min-h-[540px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-burgundy-50 text-burgundy-700 border border-burgundy-100 flex items-center justify-center mb-4">
+            <i data-lucide="store" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-lg font-bold text-warm-900 mb-1.5">請先從左側清單選取分店</h3>
+          <p class="text-sm text-warm-800/65 max-w-sm">點選任一分店後，右側將顯示電話撥打紀錄與電話檢視題目。</p>
+        </div>
+
+        <!-- 選取分店後顯示之表單區 -->
+        <div id="formWorkArea" class="hidden space-y-4 scroll-mt-4 sm:scroll-mt-24">
+
+        <!-- 分店資訊與檢視基本資料卡片 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-warm-200 overflow-hidden">
+          <div id="formHeaderAccent" class="h-1.5 w-full bg-burgundy-700 transition-colors"></div>
+          <div class="p-4 sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span id="activeBrandBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white bg-burgundy-700">載入中</span>
+                  <span id="activeRegionBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warm-100 text-warm-800">—</span>
+                  <span id="activeRecordStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">等待讀取清單</span>
+                </div>
+                <h2 id="activeStoreTitle" class="text-xl sm:text-2xl font-bold text-warm-900">尚未載入分店</h2>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="markAllPassBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors flex items-center gap-1">
+                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  全設合格
+                </button>
+                <button id="clearFormBtn" type="button" class="px-3 py-1.5 rounded-lg bg-warm-100 hover:bg-warm-200 text-warm-800 text-xs font-medium transition-colors flex items-center gap-1">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  重設表單
+                </button>
+              </div>
+            </div>
+
+            <!-- 檢視日期時間與檢視者 -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t border-warm-100">
+              <div class="sm:col-span-5">
+                <label for="auditDateInput" class="block text-xs font-semibold text-warm-800 mb-1">
+                  電話檢視日期 <span class="text-red-600">*</span>
+                </label>
+                <input id="auditDateInput" type="date" class="w-full px-3 py-2 text-sm bg-warm-50 border border-warm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-burgundy-600/30 focus:bg-white" />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="auditTimeInput" class="block text-xs font-semibold text-warm-800 mb-1">
+                  撥打時間 <span class="text-red-600">*</span>
+                </label>
+                <div class="flex gap-1.5">
+                  <input id="auditTimeInput" type="time" class="flex-1 min-w-0 px-3 py-2 text-sm bg-warm-50 border border-warm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-burgundy-600/30 focus:bg-white" />
+                  <button id="fillNowBtn" type="button" class="px-2.5 py-2 rounded-xl bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-700 border border-burgundy-200 text-xs font-semibold shrink-0 transition-colors" title="帶入目前日期與時間">
+                    現在
+                  </button>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="inspectorDisplay" class="block text-xs font-semibold text-warm-800 mb-1">
+                  檢視人員 <span class="text-emerald-700 font-normal">(已驗證)</span>
+                </label>
+                <div class="relative">
+                  <input id="inspectorDisplay" type="text" readonly value="" class="w-full px-3 py-2 text-sm font-semibold text-burgundy-900 bg-burgundy-50/70 border border-burgundy-200 rounded-xl cursor-not-allowed focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 電話撥打紀錄卡片（最多 3 筆，3 次未接自動判定 6 題不合格） -->
+        <div id="callLogCard" class="bg-white rounded-2xl shadow-sm border border-warm-200 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="w-7 h-7 rounded-lg bg-burgundy-50 text-burgundy-700 flex items-center justify-center">
+                <i data-lucide="phone-outgoing" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold text-warm-900">電話撥打紀錄 <span class="text-red-600">*</span></h3>
+              <span id="callLogCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warm-100 text-warm-800">0 / 3 筆</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="addMissedCallBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="phone-missed" class="w-3.5 h-3.5"></i>
+                記錄未接
+              </button>
+              <button id="addConnectedCallBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                記錄接通
+              </button>
+            </div>
+          </div>
+
+          <div id="callLogList" class="space-y-2">
+            <!-- JS 動態產生最多 3 筆撥打紀錄 -->
+          </div>
+
+          <div id="callLogNotice" class="mt-2.5 text-xs text-warm-800/70"></div>
+        </div>
+
+        <!-- 6大題電話檢視卡片 -->
+        <div id="questionsContainer" class="space-y-3">
+          <!-- JS 動態產生 6 題 -->
+        </div>
+
+        <!-- 底部即時分數摘要與儲存送出列 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-warm-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-4 flex-wrap">
+              <div>
+                <div class="text-xs text-warm-800/70">已作答</div>
+                <div id="summaryAnswered" class="text-sm font-bold text-warm-900">0 / 6 題</div>
+              </div>
+              <div class="h-7 w-px bg-warm-200"></div>
+              <div>
+                <div class="text-xs text-warm-800/70">合格 / 不合格</div>
+                <div class="text-sm font-bold">
+                  <span id="summaryPass" class="text-emerald-600">0</span>
+                  <span class="text-warm-800/40 mx-1">/</span>
+                  <span id="summaryFail" class="text-red-600">0</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="deleteRecordBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-semibold transition-colors">
+                清除紀錄
+              </button>
+              <button id="saveRecordBtn" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-white text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="saveBtnLabel">儲存並寫入試算表</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖二：本期檢視清單總覽 -->
+    <section id="viewOverview" class="hidden space-y-4 animate-fade-in">
+
+      <!-- KPI 摘要卡片 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+          <div class="text-xs font-medium text-warm-800/70 mb-1">本期完成進度</div>
+          <div id="kpiCompleted" class="text-2xl font-bold text-burgundy-700">0 / 0</div>
+          <div id="kpiCompletedRate" class="text-xs text-warm-800/60 mt-1">完成率 0.0%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+          <div class="text-xs font-medium text-warm-800/70 mb-1">全數合格分店</div>
+          <div id="kpiAllPass" class="text-2xl font-bold text-emerald-600">0</div>
+          <div class="text-xs text-warm-800/60 mt-1">6 題皆無缺失</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+          <div class="text-xs font-medium text-warm-800/70 mb-1">有缺失分店</div>
+          <div id="kpiHasFail" class="text-2xl font-bold text-red-600">0</div>
+          <div class="text-xs text-warm-800/60 mt-1">含任一題不合格</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+          <div class="text-xs font-medium text-warm-800/70 mb-1">高頻缺失題項</div>
+          <div id="kpiTopFail" class="text-base font-bold text-warm-900 truncate">尚無資料</div>
+          <div id="kpiTopFailCount" class="text-xs text-warm-800/60 mt-1">—</div>
+        </div>
+      </div>
+
+      <!-- 篩選與操作列 -->
+      <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <div class="relative flex-1 max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-warm-800/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="overviewSearchInput" type="text" placeholder="搜尋分店或缺失說明..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-warm-50 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy-600/30" />
+          </div>
+          <select id="overviewBrandFilter" class="text-sm bg-warm-50 border border-warm-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-burgundy-600/30">
+            <option value="all">全部品牌</option>
+          </select>
+          <select id="overviewStatusFilter" class="text-sm bg-warm-50 border border-warm-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-burgundy-600/30">
+            <option value="all">全部狀態</option>
+            <option value="done">已完成檢視</option>
+            <option value="tracking">未接追蹤中</option>
+            <option value="fail">僅看有缺失</option>
+            <option value="pending">尚未檢視</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="exportCsvBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            匯出試算表 CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- 22 店明細表 -->
+      <div class="bg-white rounded-2xl border border-warm-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[920px]">
+            <thead>
+              <tr class="bg-burgundy-700 text-white text-xs">
+                <th class="py-3 px-3 font-semibold">品牌 / 分店</th>
+                <th class="py-3 px-3 font-semibold">檢視日期時間</th>
+                <th class="py-3 px-3 font-semibold">撥打紀錄</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第1題</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第2題</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第3題</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第4題</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第5題</th>
+                <th class="py-3 px-2.5 text-center font-semibold">第6題</th>
+                <th class="py-3 px-3 font-semibold">缺失說明摘要</th>
+                <th class="py-3 px-3 text-center font-semibold">操作</th>
+              </tr>
+            </thead>
+            <tbody id="overviewTableBody" class="divide-y divide-warm-100 text-xs sm:text-sm">
+              <!-- JS 動態產生 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 頁尾宣告 -->
+  <footer class="mt-auto border-t border-warm-200 bg-[#FCFBF8] pt-4 px-4 safe-bottom text-center text-xs text-warm-800/75">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="hidden sm:block w-24"></div>
+      <div>
+        <p class="font-medium text-warm-900/80">Copyright © <span id="copyrightYear">2026</span> Hi-Lai Foods - SEOE Team. All Rights Reserved.</p>
+      </div>
+      <div class="text-warm-800/50 font-mono sm:w-24 sm:text-right">20260901版</div>
+    </div>
+  </footer>
+
+  <!-- Modal：GAS 雲端連線設定 -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden animate-fade-in">
+      <div class="bg-burgundy-700 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5"></i>
+          Google 試算表雲端連線設定
+        </h3>
+        <button id="closeSettingsBtn" type="button" class="p-1 rounded-lg hover:bg-white/15 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-burgundy-50 border border-burgundy-200 text-xs text-burgundy-900 leading-relaxed">
+          將配套的 <strong>Code.gs</strong> 貼至「服務稽核_電話檢視」試算表的 Apps Script 並部署為網頁應用程式後，把產生的 <code class="bg-white px-1 py-0.5 rounded border">https://script.google.com/macros/s/.../exec</code> 網址貼在下方，即可啟用雲端即時讀寫。
+        </div>
+
+        <div>
+          <label for="gasUrlInput" class="block text-xs font-semibold text-warm-900 mb-1.5">Google Apps Script Web App 網址</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 text-sm bg-warm-50 border border-warm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-burgundy-600/30" />
+          <p class="text-[11px] text-warm-800/60 mt-1">留空則維持「本機預覽模式」，資料安全暫存於瀏覽器本機。</p>
+        </div>
+
+        <div id="gasStatusBox" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-warm-100">
+          <button id="resetDemoModeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-800 text-xs font-semibold transition-colors">
+            切回預覽模式
+          </button>
+          <button id="saveGasUrlBtn" type="button" class="px-4 py-2 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            儲存並測試連線
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：頁內確認視窗（清除紀錄用） -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden animate-fade-in">
+      <div class="p-5">
+        <div id="confirmModalIconWrap" class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-3">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-warm-900 mb-1">確認清除此店紀錄？</h3>
+        <p id="confirmModalDesc" class="text-xs text-warm-800/75 leading-relaxed">清除後將會移除該分店本期（雙月）的電話檢視日期、撥打紀錄、6 題判定與缺失說明（品牌與分店名單不受影響）。</p>
+      </div>
+      <div class="px-5 py-3 bg-warm-50 border-t border-warm-100 flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white border border-warm-200 text-warm-800 text-xs font-semibold hover:bg-warm-100">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 系統設定（GitHub Pages 前端 ↔ Google Apps Script 後端 API）
+    // =========================================================================
+    // 【必填】請將 GAS「管理部署作業」產生的網頁應用程式網址貼入下方引號內，
+    // 同仁開啟 GitHub Pages 網址時即可自動連線（免手動設定）：
+    // 範例：'https://script.google.com/macros/s/AKfycb.../exec'
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby9WBqfgMKSFqo09250bXuG1o1VKp7uAu17KFt0PTxzC3id4PNFA6Bx2pzJ2tXNNbX2/exec';
+
+    const STORAGE_KEY_RECORDS = 'hilai_phone_audit_records_bimonthly_v1';
+    const STORAGE_KEY_GAS_URL = 'hilai_phone_audit_gas_url_v1';
+    const STORAGE_KEY_INSPECTOR = 'hilai_phone_audit_inspector_v1';
+    const STORAGE_KEY_MASTER_CACHE = 'hilai_phone_audit_master_cache_v1';
+    const SESSION_KEY_AUTH_USER = 'hilai_phone_audit_auth_user_v1';
+
+    // 所有品牌、分店、題庫、稽核人員與檢視紀錄均由 Google 試算表即時讀取（不預先寫死於程式碼中）
+    let BRANDS = [];
+    let BRAND_COLOR_MAP = {};
+    let STORES = [];
+    let QUESTIONS = [];
+
+    const BIMONTH_LABELS = {
+      '01-02': '1-2 月',
+      '03-04': '3-4 月',
+      '05-06': '5-6 月',
+      '07-08': '7-8 月',
+      '09-10': '9-10 月',
+      '11-12': '11-12 月'
+    };
+
+    function formatPeriodLabel(period) {
+      const parts = String(period || '').split('_');
+      if (parts.length !== 2) return period;
+      return `${parts[0]} 年 ${BIMONTH_LABELS[parts[1]] || parts[1]}`;
+    }
+
+    // =========================================================================
+    // 2. 應用程式狀態管理
+    // =========================================================================
+    const state = {
+      period: '2026_11-12',
+      activeView: 'form', // 'form' | 'overview'
+      selectedStoreId: '',
+      sidebarBrandFilter: 'all',
+      sidebarStatusFilter: 'all', // 'all' | 'pending' | 'done'
+      overviewSearch: '',
+      overviewBrandFilter: 'all',
+      overviewStatusFilter: 'all',
+      gasUrl: DEFAULT_GAS_URL,
+      inspector: '',
+      isAuthenticated: false,
+      recordsByPeriod: {}, // { '2026_11-12': { storeId: { brand, store, datetime, answers, notes, inspector } } }
+      storesByPeriod: {},  // { '2026_11-12': [ { id, brand, store, region }, ... ] } 依各期試算表實際清單呈現
+      draft: null, // 當前表單編輯中草稿
+      isSaving: false,
+      confirmAction: null
+    };
+
+    // 安全讀寫 localStorage
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // 沙盒環境忽略寫入失敗
+      }
+    }
+
+    function safeSessionGet(key, fallback) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSessionSet(key, value) {
+      try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // 忽略
+      }
+    }
+
+    function getActiveStores(period = state.period) {
+      const list = state.storesByPeriod[period];
+      return Array.isArray(list) && list.length > 0 ? list : STORES;
+    }
+
+    function getPeriodRecords(period = state.period) {
+      if (!state.recordsByPeriod[period]) {
+        state.recordsByPeriod[period] = {};
+      }
+      return state.recordsByPeriod[period];
+    }
+
+    function isStoreCompleted(storeId, period = state.period) {
+      const rec = getPeriodRecords(period)[storeId];
+      if (!rec || !rec.datetime || QUESTIONS.length === 0) return false;
+      return QUESTIONS.every(q => rec.answers && (rec.answers[q.num] === '合格' || rec.answers[q.num] === '不合格'));
+    }
+
+    function hasStoreFail(storeId, period = state.period) {
+      const rec = getPeriodRecords(period)[storeId];
+      if (!rec || !rec.answers) return false;
+      return QUESTIONS.some(q => rec.answers[q.num] === '不合格');
+    }
+
+    function parseCallLogString(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'object') {
+        return {
+          date: raw.date || '',
+          time: raw.time || '',
+          status: raw.status === '接通' ? '接通' : '未接',
+          inspector: raw.inspector || ''
+        };
+      }
+      const s = String(raw).trim();
+      if (!s) return null;
+      const m = s.match(/^(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*(未接|接通)?(?:\s*[\(（]([^\)）]+)[\)）])?/);
+      if (m) {
+        const parts = m[1].replace(/\//g, '-').split('-');
+        const normDate = parts.length === 3
+          ? `${parts[0]}-${String(parts[1]).padStart(2, '0')}-${String(parts[2]).padStart(2, '0')}`
+          : '';
+        const normTime = normalizeTimeStr(m[2] || '');
+        return {
+          date: normDate,
+          time: normTime,
+          status: m[3] === '接通' ? '接通' : (s.includes('接通') ? '接通' : '未接'),
+          inspector: (m[4] || '').trim()
+        };
+      }
+      return {
+        date: '',
+        time: '',
+        status: s.includes('接通') ? '接通' : '未接',
+        inspector: '',
+        rawText: s
+      };
+    }
+
+    function formatCallLogString(entry) {
+      if (!entry) return '';
+      if (entry.rawText && !entry.date) return entry.rawText;
+      const dt = formatDateTimeForSheet(entry.date, entry.time);
+      if (!dt) return '';
+      const status = entry.status === '接通' ? '接通' : '未接';
+      const insp = (entry.inspector || '').trim();
+      return insp ? `${dt} ${status} (${insp})` : `${dt} ${status}`;
+    }
+
+    function normalizeCallLogs(rawLogs) {
+      if (!Array.isArray(rawLogs)) return [];
+      return rawLogs.map(parseCallLogString).filter(Boolean).slice(0, 3);
+    }
+
+    function getStoreCallLogs(storeId, period = state.period) {
+      const rec = getPeriodRecords(period)[storeId];
+      return rec ? normalizeCallLogs(rec.callLogs) : [];
+    }
+
+    function getStoreMissedCount(storeId, period = state.period) {
+      return getStoreCallLogs(storeId, period).filter(l => l.status === '未接').length;
+    }
+
+    function isStoreTracking(storeId, period = state.period) {
+      if (isStoreCompleted(storeId, period)) return false;
+      return getStoreCallLogs(storeId, period).length > 0;
+    }
+
+    function isStoreThreeMissed(storeId, period = state.period) {
+      return getStoreMissedCount(storeId, period) >= 3;
+    }
+
+    function normalizeTimeStr(t) {
+      if (!t) return '';
+      const m = String(t).trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return '';
+      return `${String(m[1]).padStart(2, '0')}:${m[2]}`;
+    }
+
+    function parseDateTimeString(str) {
+      if (!str) return { date: '', time: '' };
+      const cleaned = String(str).trim().replace(/\//g, '-');
+      const parts = cleaned.split(/\s+/);
+      let datePart = '';
+      if (parts[0]) {
+        const dp = parts[0].split('-');
+        if (dp.length === 3 && /^\d{4}$/.test(dp[0])) {
+          datePart = `${dp[0]}-${String(dp[1]).padStart(2, '0')}-${String(dp[2]).padStart(2, '0')}`;
+        }
+      }
+      const timePart = normalizeTimeStr(parts[1] || '');
+      return { date: datePart, time: timePart };
+    }
+
+    function formatDateTimeForSheet(dateStr, timeStr) {
+      if (!dateStr) return '';
+      const formattedDate = dateStr.replace(/-/g, '/');
+      return timeStr ? `${formattedDate} ${timeStr}` : formattedDate;
+    }
+
+    function getTodayDateAndTime() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+        time: `${pad(now.getHours())}:${pad(now.getMinutes())}`
+      };
+    }
+
+    function initYearDropdown(selectedYear) {
+      const yearSelect = document.getElementById('yearSelect');
+      if (!yearSelect) return;
+      const startYear = 2026;
+      const nowYear = new Date().getFullYear();
+      const targetYear = Number(selectedYear) || nowYear;
+      const endYear = Math.max(nowYear + 1, targetYear, 2028);
+      const opts = [];
+      for (let y = startYear; y <= endYear; y++) {
+        opts.push(`<option value="${y}" class="text-warm-900">${y} 年</option>`);
+      }
+      yearSelect.innerHTML = opts.join('');
+    }
+
+    function getCurrentPeriodParts() {
+      const now = new Date();
+      const y = Math.max(2026, now.getFullYear());
+      const m = now.getMonth() + 1;
+      const start = m % 2 === 1 ? m : m - 1;
+      const end = start + 1;
+      const bm = `${String(start).padStart(2, '0')}-${String(end).padStart(2, '0')}`;
+      return { year: String(y), bimonth: bm, period: `${y}_${bm}` };
+    }
+
+    // =========================================================================
+    // 3. Toast 與頁內 Modal 工具
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-red-700 text-white border-red-600',
+        info: 'bg-warm-900 text-white border-warm-800'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : (type === 'error' ? 'alert-circle' : 'info');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openConfirmModal(title, desc, onConfirm, options = {}) {
+      const okLabel = options.confirmText || '確定清除';
+      const tone = options.tone || 'danger';
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      const okBtn = document.getElementById('confirmOkBtn');
+      const iconWrap = document.getElementById('confirmModalIconWrap');
+      okBtn.textContent = okLabel;
+      if (tone === 'amber') {
+        okBtn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold';
+        if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mb-3';
+      } else {
+        okBtn.className = 'px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold';
+        if (iconWrap) iconWrap.className = 'w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-3';
+      }
+      state.confirmAction = onConfirm;
+      state.confirmCancelAction = options.onCancel || null;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal(runCancel = false) {
+      const cancelFn = state.confirmCancelAction;
+      state.confirmAction = null;
+      state.confirmCancelAction = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (runCancel && typeof cancelFn === 'function') cancelFn();
+    }
+
+    function getDraftSignature(draft) {
+      if (!draft) return '';
+      const answers = {};
+      const notes = {};
+      [1, 2, 3, 4, 5, 6].forEach(n => {
+        answers[n] = (draft.answers && draft.answers[n]) || '';
+        notes[n] = String((draft.notes && draft.notes[n]) || '').trim();
+      });
+      const logs = (draft.callLogs || []).map(l => ({
+        date: l.date || '',
+        time: l.time || '',
+        status: l.status || '',
+        inspector: (l.inspector || '').trim()
+      }));
+      const hasContent = Object.values(answers).some(Boolean) || Object.values(notes).some(Boolean) || logs.length > 0;
+      return JSON.stringify({
+        date: hasContent ? (draft.date || '') : '',
+        time: hasContent ? (draft.time || '') : '',
+        answers,
+        notes,
+        logs
+      });
+    }
+
+    function captureDraftBaseline() {
+      state.draftBaseline = getDraftSignature(state.draft);
+    }
+
+    function isDraftDirty() {
+      if (!state.selectedStoreId || !state.draft) return false;
+      return getDraftSignature(state.draft) !== (state.draftBaseline || '');
+    }
+
+    function confirmDiscardIfDirty(onProceed, onCancel) {
+      if (!isDraftDirty()) {
+        onProceed();
+        return;
+      }
+      openConfirmModal(
+        '尚有未存檔的變更',
+        '目前分店的電話檢視內容尚未存檔，切換後將遺失剛填寫的修改，確定要離開嗎？',
+        onProceed,
+        { confirmText: '放棄並切換', tone: 'amber', onCancel }
+      );
+    }
+
+    // =========================================================================
+    // 4. 載入/切換分店草稿與表單渲染
+    // =========================================================================
+    function toggleFormVisibility(hasSelectedStore) {
+      const emptyEl = document.getElementById('emptyStorePrompt');
+      const workEl = document.getElementById('formWorkArea');
+      if (emptyEl) emptyEl.classList.toggle('hidden', hasSelectedStore);
+      if (workEl) workEl.classList.toggle('hidden', !hasSelectedStore);
+    }
+
+    function loadStoreDraft(storeId) {
+      const activeStores = getActiveStores();
+      const storeObj = storeId ? activeStores.find(s => s.id === storeId) : null;
+      if (!storeObj) {
+        state.selectedStoreId = '';
+        state.draft = null;
+        state.draftBaseline = '';
+        toggleFormVisibility(false);
+        renderSidebar();
+        return;
+      }
+      toggleFormVisibility(true);
+      state.selectedStoreId = storeObj.id;
+      const existing = getPeriodRecords()[storeId];
+
+      const now = getTodayDateAndTime();
+      if (existing) {
+        const parsed = parseDateTimeString(existing.datetime);
+        state.draft = {
+          storeId: storeObj.id,
+          brand: storeObj.brand,
+          store: storeObj.store,
+          date: parsed.date || now.date,
+          time: parsed.time || now.time,
+          inspector: existing.inspector || state.inspector,
+          answers: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', ...(existing.answers || {}) },
+          notes: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', ...(existing.notes || {}) },
+          callLogs: normalizeCallLogs(existing.callLogs)
+        };
+      } else {
+        state.draft = {
+          storeId: storeObj.id,
+          brand: storeObj.brand,
+          store: storeObj.store,
+          date: now.date,
+          time: now.time,
+          inspector: state.inspector,
+          answers: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+          notes: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+          callLogs: []
+        };
+      }
+
+      captureDraftBaseline();
+      renderSidebar();
+      renderFormHeader();
+      renderCallLogs();
+      renderQuestions();
+      renderSummaryBar();
+    }
+
+    function isGasNativeEnv() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callGasNative(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))))
+          [fnName](...args);
+      });
+    }
+
+    // GitHub Pages 前端呼叫 GAS JSON API 共用函式（使用 text/plain 避開 CORS 預檢）
+    async function callGasApi(baseUrl, action, payload = {}, method = 'GET') {
+      const targetUrl = String(baseUrl || '').trim();
+      if (!targetUrl) {
+        throw new Error('尚未設定 GAS API 網址');
+      }
+      let res;
+      if (method === 'POST') {
+        res = await fetch(targetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+      } else {
+        const qs = new URLSearchParams({ action, ...payload, _t: String(Date.now()) });
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        res = await fetch(`${targetUrl}${sep}${qs.toString()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+      }
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (parseErr) {
+        throw new Error('GAS 回傳非 JSON 格式，請確認部署權限已設為「所有人」且網址結尾為 /exec');
+      }
+      return data;
+    }
+
+    function isDraftTrackingOnly() {
+      if (!state.draft) return false;
+      const logs = state.draft.callLogs || [];
+      const missed = logs.filter(l => l.status === '未接').length;
+      const connected = logs.some(l => l.status === '接通');
+      const answered = QUESTIONS.filter(q => state.draft.answers[q.num] === '合格' || state.draft.answers[q.num] === '不合格').length;
+      return answered === 0 && missed > 0 && missed < 3 && !connected;
+    }
+
+    function updateSaveButtonLabel() {
+      const saveLabel = document.getElementById('saveBtnLabel');
+      if (!saveLabel) return;
+      const trackingOnly = isDraftTrackingOnly();
+      if (isGasNativeEnv() || state.gasUrl) {
+        saveLabel.textContent = trackingOnly ? '暫存未接紀錄至試算表' : '儲存並寫入 Google 試算表';
+      } else {
+        saveLabel.textContent = trackingOnly ? '暫存未接紀錄（本機預覽）' : '儲存建檔（本機預覽）';
+      }
+    }
+
+    function renderSyncBadge() {
+      const badge = document.getElementById('syncModeBadge');
+      const settingsBtn = document.getElementById('openSettingsBtn');
+      if (isGasNativeEnv()) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EDF2EE] text-[#3F5447] border border-[#C8D6CC]';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#5A7263]"></span>GAS 雲端同步';
+        if (settingsBtn) settingsBtn.classList.add('hidden');
+      } else if (state.gasUrl) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EDF2EE] text-[#3F5447] border border-[#C8D6CC]';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#5A7263]"></span>雲端即時同步';
+        if (settingsBtn && DEFAULT_GAS_URL) settingsBtn.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>尚未連線雲端';
+      }
+      updateSaveButtonLabel();
+    }
+
+    function renderSidebar() {
+      const activeStores = getActiveStores();
+      const records = getPeriodRecords();
+      const total = activeStores.length;
+      const completedCount = activeStores.filter(s => isStoreCompleted(s.id)).length;
+      const trackingCount = activeStores.filter(s => isStoreTracking(s.id)).length;
+      const pendingCount = total - completedCount - trackingCount;
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+      document.getElementById('sidebarProgressText').textContent = `${completedCount} / ${total} 店`;
+      document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+
+      // 更新狀態篩選按鈕文字與選中樣式
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const mode = btn.dataset.statusFilter;
+        const countMap = { all: total, pending: pendingCount, tracking: trackingCount, done: completedCount };
+        const labelMap = { all: '全部', pending: '未檢視', tracking: '追蹤中', done: '已完成' };
+        btn.textContent = `${labelMap[mode] || mode} (${countMap[mode] ?? 0})`;
+        if (state.sidebarStatusFilter === mode) {
+          btn.className = 'status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-semibold bg-burgundy-700 text-white transition-colors';
+        } else {
+          btn.className = 'status-filter-btn px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-warm-100 text-warm-800 hover:bg-warm-200 transition-colors';
+        }
+      });
+
+      const filtered = activeStores.filter(s => {
+        if (state.sidebarBrandFilter !== 'all' && s.brand !== state.sidebarBrandFilter) return false;
+        const done = isStoreCompleted(s.id);
+        const tracking = isStoreTracking(s.id);
+        if (state.sidebarStatusFilter === 'pending' && (done || tracking)) return false;
+        if (state.sidebarStatusFilter === 'tracking' && !tracking) return false;
+        if (state.sidebarStatusFilter === 'done' && !done) return false;
+        return true;
+      });
+
+      if (state.sidebarStatusFilter === 'all') {
+        filtered.sort((a, b) => Number(isStoreCompleted(a.id)) - Number(isStoreCompleted(b.id)));
+      }
+
+      const container = document.getElementById('storeListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-xs text-warm-800/60">此篩選條件下無分店</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const isSelected = s.id === state.selectedStoreId;
+        const done = isStoreCompleted(s.id);
+        const tracking = isStoreTracking(s.id);
+        const failed = hasStoreFail(s.id);
+        const threeMissed = isStoreThreeMissed(s.id);
+        const missedCount = getStoreMissedCount(s.id);
+        const callLogs = getStoreCallLogs(s.id);
+        const rec = records[s.id];
+        const brandColor = BRAND_COLOR_MAP[s.brand] || '#5A7263';
+
+        let statusPill = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-warm-100 text-warm-800/70">未檢視</span>';
+        if (done && threeMissed) {
+          statusPill = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white">3次未接</span>';
+        } else if (done && failed) {
+          const failCount = QUESTIONS.filter(q => rec.answers[q.num] === '不合格').length;
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">缺失 ${failCount}</span>`;
+        } else if (done) {
+          statusPill = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">全合格</span>';
+        } else if (tracking) {
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-300">未接 ${missedCount}/3</span>`;
+        }
+
+        const subTimeText = rec && rec.datetime
+          ? rec.datetime
+          : (callLogs.length > 0 ? `最近撥打：${formatCallLogString(callLogs[callLogs.length - 1])}` : '');
+
+        return `
+          <button type="button" data-store-id="${escapeHtml(s.id)}" class="store-item-btn w-full text-left px-4 py-3 flex items-center justify-between gap-2 transition-colors ${isSelected ? 'bg-burgundy-50 border-l-4 border-l-burgundy-700' : 'hover:bg-warm-50 border-l-4 border-l-transparent'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${brandColor}"></span>
+                <span class="text-[11px] font-medium text-warm-800/70 truncate">${escapeHtml(s.brand)}</span>
+              </div>
+              <div class="text-sm font-semibold ${isSelected ? 'text-burgundy-900' : 'text-warm-900'} truncate">${escapeHtml(s.store)}</div>
+              ${subTimeText ? `<div class="text-[11px] text-warm-800/55 mt-0.5 truncate">${escapeHtml(subTimeText)}</div>` : ''}
+            </div>
+            <div class="shrink-0">${statusPill}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFormHeader() {
+      const activeStores = getActiveStores();
+      const storeObj = activeStores.find(s => s.id === state.selectedStoreId) || activeStores[0];
+      if (!storeObj || !state.draft) {
+        document.getElementById('activeBrandBadge').textContent = '尚未連線';
+        document.getElementById('activeBrandBadge').style.backgroundColor = '#5A7263';
+        document.getElementById('activeRegionBadge').textContent = '—';
+        document.getElementById('activeStoreTitle').textContent = '請連線至試算表讀取分店清單';
+        const statusBadge = document.getElementById('activeRecordStatusBadge');
+        statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warm-100 text-warm-800';
+        statusBadge.textContent = '等待載入';
+        document.getElementById('deleteRecordBtn').classList.add('hidden');
+        document.getElementById('auditDateInput').value = '';
+        document.getElementById('auditTimeInput').value = '';
+        document.getElementById('inspectorDisplay').value = state.inspector || '';
+        return;
+      }
+      const brandColor = BRAND_COLOR_MAP[storeObj.brand] || '#5A7263';
+      const done = isStoreCompleted(storeObj.id);
+      const tracking = isStoreTracking(storeObj.id);
+      const failed = hasStoreFail(storeObj.id);
+      const threeMissed = isStoreThreeMissed(storeObj.id);
+      const missedCount = getStoreMissedCount(storeObj.id);
+
+      document.getElementById('formHeaderAccent').style.backgroundColor = brandColor;
+      const brandBadge = document.getElementById('activeBrandBadge');
+      brandBadge.textContent = storeObj.brand;
+      brandBadge.style.backgroundColor = brandColor;
+
+      document.getElementById('activeRegionBadge').textContent = storeObj.region;
+      document.getElementById('activeStoreTitle').textContent = storeObj.store;
+
+      const statusBadge = document.getElementById('activeRecordStatusBadge');
+      const deleteBtn = document.getElementById('deleteRecordBtn');
+      if (done) {
+        deleteBtn.classList.remove('hidden');
+        if (threeMissed) {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-600 text-white';
+          statusBadge.textContent = '已結案（3次未接）';
+        } else if (failed) {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+          statusBadge.textContent = '已建檔（含缺失）';
+        } else {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          statusBadge.textContent = '已建檔（全合格）';
+        }
+      } else if (tracking) {
+        deleteBtn.classList.remove('hidden');
+        statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300';
+        statusBadge.textContent = `未接追蹤中（${missedCount}/3）`;
+      } else {
+        deleteBtn.classList.add('hidden');
+        statusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        statusBadge.textContent = '尚未建檔';
+      }
+
+      document.getElementById('auditDateInput').value = state.draft.date || '';
+      document.getElementById('auditTimeInput').value = state.draft.time || '';
+      document.getElementById('inspectorDisplay').value = state.inspector || '';
+    }
+
+    function applyThreeMissedAutoFail() {
+      const logs = state.draft.callLogs || [];
+      const missedLogs = logs.filter(l => l.status === '未接');
+      if (missedLogs.length < 3) return false;
+
+      const thirdLog = missedLogs[2];
+      if (thirdLog && thirdLog.date) {
+        state.draft.date = thirdLog.date;
+        state.draft.time = thirdLog.time || '';
+        document.getElementById('auditDateInput').value = state.draft.date;
+        document.getElementById('auditTimeInput').value = state.draft.time;
+      }
+
+      QUESTIONS.forEach(q => {
+        state.draft.answers[q.num] = '不合格';
+        state.draft.notes[q.num] = '電話撥打三通未接，不給分';
+      });
+      return true;
+    }
+
+    function revertThreeMissedAutoFailIfNeeded() {
+      if (!state.draft) return false;
+      const missedCount = (state.draft.callLogs || []).filter(l => l.status === '未接').length;
+      if (missedCount >= 3) return false;
+      let reverted = false;
+      QUESTIONS.forEach(q => {
+        if (state.draft.answers[q.num] === '不合格' && state.draft.notes[q.num] === '電話撥打三通未接，不給分') {
+          state.draft.answers[q.num] = '';
+          state.draft.notes[q.num] = '';
+          reverted = true;
+        }
+      });
+      return reverted;
+    }
+
+    function renderCallLogs() {
+      const logs = (state.draft && state.draft.callLogs) ? state.draft.callLogs : [];
+      const missedCount = logs.filter(l => l.status === '未接').length;
+      const hasConnected = logs.some(l => l.status === '接通');
+
+      const countBadge = document.getElementById('callLogCountBadge');
+      if (missedCount >= 3) {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white';
+        countBadge.textContent = '已未接 3 / 3 次（全數不合格）';
+      } else if (hasConnected) {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        countBadge.textContent = `已接通・共 ${logs.length} / 3 筆`;
+      } else if (missedCount > 0) {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-300';
+        countBadge.textContent = `未接 ${missedCount} / 3 次`;
+      } else {
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warm-100 text-warm-800';
+        countBadge.textContent = '0 / 3 筆';
+      }
+
+      const addMissedBtn = document.getElementById('addMissedCallBtn');
+      const addConnBtn = document.getElementById('addConnectedCallBtn');
+      const isFull = logs.length >= 3;
+      addMissedBtn.disabled = isFull || hasConnected;
+      addConnBtn.disabled = isFull || hasConnected;
+      addMissedBtn.classList.toggle('opacity-45', addMissedBtn.disabled);
+      addMissedBtn.classList.toggle('cursor-not-allowed', addMissedBtn.disabled);
+      addConnBtn.classList.toggle('opacity-45', addConnBtn.disabled);
+      addConnBtn.classList.toggle('cursor-not-allowed', addConnBtn.disabled);
+
+      const listEl = document.getElementById('callLogList');
+      if (logs.length === 0) {
+        listEl.innerHTML = '<div class="px-3.5 py-2.5 rounded-xl bg-warm-50 border border-dashed border-warm-200 text-xs text-warm-800/65">尚無撥打紀錄（必填）。未接聽請點上方「記錄未接」，接通後請點「記錄接通」再進行 6 題評分與存檔。</div>';
+      } else {
+        listEl.innerHTML = logs.map((entry, idx) => {
+          const isConn = entry.status === '接通';
+          const rowBg = isConn ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-200';
+          const numBadge = isConn ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white';
+          return `
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 p-2.5 rounded-xl border ${rowBg}">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${numBadge}">第 ${idx + 1} 次</span>
+                <select data-log-idx="${idx}" data-log-field="status" class="call-log-input px-2.5 py-1 text-xs font-semibold bg-white border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy-600/25 ${isConn ? 'text-emerald-700' : 'text-amber-800'}">
+                  <option value="未接" ${!isConn ? 'selected' : ''}>未接</option>
+                  <option value="接通" ${isConn ? 'selected' : ''}>接通</option>
+                </select>
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 border border-warm-200 text-[11px] font-medium text-warm-800">
+                  <i data-lucide="user" class="w-3 h-3 text-warm-800/50"></i>
+                  ${escapeHtml(entry.inspector || state.inspector || '未指定')}
+                </span>
+                <button type="button" data-remove-log="${idx}" class="remove-call-log-btn ml-auto sm:hidden p-1.5 rounded-lg text-warm-800/45 hover:text-red-600 hover:bg-red-50 transition-colors" title="刪除此筆撥打紀錄">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 sm:flex items-center gap-2 flex-1">
+                <input type="date" data-log-idx="${idx}" data-log-field="date" value="${escapeHtml(entry.date || '')}" class="call-log-input w-full sm:w-auto px-2.5 py-1 text-xs bg-white border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy-600/25" />
+                <input type="time" data-log-idx="${idx}" data-log-field="time" value="${escapeHtml(entry.time || '')}" class="call-log-input w-full sm:w-auto px-2.5 py-1 text-xs bg-white border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy-600/25" />
+              </div>
+              <button type="button" data-remove-log="${idx}" class="remove-call-log-btn hidden sm:inline-flex ml-auto p-1 rounded-lg text-warm-800/45 hover:text-red-600 hover:bg-red-50 transition-colors" title="刪除此筆撥打紀錄">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const answeredCount = state.draft
+        ? QUESTIONS.filter(q => state.draft.answers[q.num] === '合格' || state.draft.answers[q.num] === '不合格').length
+        : 0;
+      const noticeEl = document.getElementById('callLogNotice');
+      if (missedCount >= 3) {
+        noticeEl.className = 'mt-2.5 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700';
+        noticeEl.textContent = '已累計 3 次電話未接：系統已自動判定 6 題皆不合格並統一填入「電話撥打三通未接，不給分」，按下下方儲存即正式結案。';
+      } else if (answeredCount > 0 && !hasConnected) {
+        noticeEl.className = 'mt-2.5 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700';
+        noticeEl.textContent = '六題已有檢視紀錄，必須先新增一筆「接通」撥打紀錄才可存檔。';
+      } else if (missedCount > 0 && !hasConnected) {
+        noticeEl.className = 'mt-2.5 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900';
+        noticeEl.textContent = `目前未接 ${missedCount} 次，尚未接通可直接按下方「暫存未接紀錄」，不會計入本期已完成家數；若第 3 次仍未接將自動判定 6 題皆不合格。`;
+      } else {
+        noticeEl.className = 'hidden';
+        noticeEl.textContent = '';
+      }
+
+      if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('callLogCard')] });
+      updateSaveButtonLabel();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      if (!state.draft || QUESTIONS.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-2xl border border-warm-200 p-8 text-center text-sm text-warm-800/60">尚未從「服務檢視題庫」讀取到電話檢視題目，請確認雲端試算表連線。</div>';
+        return;
+      }
+      container.innerHTML = QUESTIONS.map(q => {
+        const val = state.draft.answers[q.num] || '';
+        const note = state.draft.notes[q.num] || '';
+        const isPass = val === '合格';
+        const isFail = val === '不合格';
+
+        const cardBorder = isFail
+          ? 'border-red-300 ring-1 ring-red-200/70 bg-red-50/20'
+          : (isPass ? 'border-emerald-200 bg-white' : 'border-warm-200 bg-white');
+
+        return `
+          <div id="question-card-${q.num}" class="rounded-2xl shadow-xs border p-4 sm:p-5 transition-all ${cardBorder}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1.5 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-burgundy-700 text-white text-xs font-bold">${q.num}</span>
+                  ${q.shortTitle ? `<span class="text-xs font-bold text-burgundy-800">${escapeHtml(q.shortTitle)}</span>` : ''}
+                  ${q.isKey
+                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-200">※ 重點題</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-warm-100 text-warm-800/80">一般題</span>'
+                  }
+                </div>
+                <p class="text-sm text-warm-900 leading-relaxed font-medium">${escapeHtml(q.text)}</p>
+              </div>
+
+              <!-- 合格 / 不合格 雙按鈕 -->
+              <div class="flex items-center gap-2 shrink-0 sm:pt-0.5">
+                <button type="button" data-q="${q.num}" data-val="合格" class="q-answer-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-1.5 ${isPass ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-warm-50 hover:bg-emerald-50 text-warm-800 border-warm-200 hover:border-emerald-300'}">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  合格
+                </button>
+                <button type="button" data-q="${q.num}" data-val="不合格" class="q-answer-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-1.5 ${isFail ? 'bg-red-600 text-white border-red-600 shadow-sm' : 'bg-warm-50 hover:bg-red-50 text-warm-800 border-warm-200 hover:border-red-300'}">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                  不合格
+                </button>
+              </div>
+            </div>
+
+            <!-- 說明欄位：選不合格時展開並標示必填；選合格時若有內容亦顯示 -->
+            <div class="mt-3 pt-3 border-t ${isFail ? 'border-red-200/80' : 'border-warm-100'} ${isFail || note ? '' : 'hidden'}" id="note-box-${q.num}">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="note-input-${q.num}" class="text-xs font-semibold ${isFail ? 'text-red-700' : 'text-warm-800/75'}">
+                  第 ${q.num} 題${isFail ? '缺失說明 <span class="text-red-600">* 必填</span>' : '備註說明（選填）'}
+                </label>
+                ${note ? `<button type="button" data-clear-note="${q.num}" class="clear-note-btn text-[11px] text-warm-800/50 hover:text-red-600">清除文字</button>` : ''}
+              </div>
+              <textarea id="note-input-${q.num}" data-q="${q.num}" rows="2" placeholder="${isFail ? '請填寫具體缺失說明...' : '可補充紀錄通話備註...'}" class="q-note-input w-full px-3 py-2 text-sm rounded-xl border focus:outline-none focus:ring-2 ${isFail ? 'bg-white border-red-300 focus:ring-red-500/25' : 'bg-warm-50 border-warm-200 focus:ring-burgundy-600/25'}">${escapeHtml(note)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons({ nodes: [container] });
+    }
+
+    function updateQuestionCardUI(qNum) {
+      if (!state.draft) return;
+      const card = document.getElementById(`question-card-${qNum}`);
+      if (!card) {
+        renderQuestions();
+        return;
+      }
+      const val = state.draft.answers[qNum] || '';
+      const note = state.draft.notes[qNum] || '';
+      const isPass = val === '合格';
+      const isFail = val === '不合格';
+
+      card.className = `rounded-2xl shadow-xs border p-4 sm:p-5 transition-all ${
+        isFail ? 'border-red-300 ring-1 ring-red-200/70 bg-red-50/20'
+               : (isPass ? 'border-emerald-200 bg-white' : 'border-warm-200 bg-white')
+      }`;
+
+      card.querySelectorAll('.q-answer-btn').forEach(btn => {
+        const bVal = btn.dataset.val;
+        if (bVal === '合格') {
+          btn.className = `q-answer-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-1.5 ${
+            isPass ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                   : 'bg-warm-50 hover:bg-emerald-50 text-warm-800 border-warm-200 hover:border-emerald-300'
+          }`;
+        } else if (bVal === '不合格') {
+          btn.className = `q-answer-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-1.5 ${
+            isFail ? 'bg-red-600 text-white border-red-600 shadow-sm'
+                   : 'bg-warm-50 hover:bg-red-50 text-warm-800 border-warm-200 hover:border-red-300'
+          }`;
+        }
+      });
+
+      const noteBox = document.getElementById(`note-box-${qNum}`);
+      const noteInput = document.getElementById(`note-input-${qNum}`);
+      if (noteBox) {
+        noteBox.className = `mt-3 pt-3 border-t ${isFail ? 'border-red-200/80' : 'border-warm-100'} ${isFail || note ? '' : 'hidden'}`;
+        const labelEl = noteBox.querySelector('label');
+        if (labelEl) {
+          labelEl.className = `text-xs font-semibold ${isFail ? 'text-red-700' : 'text-warm-800/75'}`;
+          labelEl.innerHTML = `第 ${qNum} 題${isFail ? '缺失說明 <span class="text-red-600">* 必填</span>' : '備註說明（選填）'}`;
+        }
+      }
+      if (noteInput) {
+        noteInput.placeholder = isFail ? '請填寫具體缺失說明...' : '可補充紀錄通話備註...';
+        noteInput.className = `q-note-input w-full px-3 py-2 text-sm rounded-xl border focus:outline-none focus:ring-2 ${
+          isFail ? 'bg-white border-red-300 focus:ring-red-500/25'
+                 : 'bg-warm-50 border-warm-200 focus:ring-burgundy-600/25'
+        }`;
+      }
+    }
+
+    function renderSummaryBar() {
+      let answered = 0;
+      let pass = 0;
+      let fail = 0;
+      const totalQ = QUESTIONS.length;
+
+      if (state.draft) {
+        QUESTIONS.forEach(q => {
+        const v = state.draft.answers[q.num];
+        if (v === '合格') {
+          answered++;
+          pass++;
+        } else if (v === '不合格') {
+          answered++;
+          fail++;
+        }
+      });
+
+      }
+
+      document.getElementById('summaryAnswered').textContent = `${answered} / ${totalQ} 題`;
+      document.getElementById('summaryPass').textContent = String(pass);
+      document.getElementById('summaryFail').textContent = String(fail);
+      updateSaveButtonLabel();
+    }
+
+    // =========================================================================
+    // 5. 本月總覽視圖與匯出 CSV
+    // =========================================================================
+    function renderOverview() {
+      const activeStores = getActiveStores();
+      const records = getPeriodRecords();
+      const total = activeStores.length;
+      let completed = 0;
+      let allPass = 0;
+      let hasFail = 0;
+      const failCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+      activeStores.forEach(s => {
+        if (isStoreCompleted(s.id)) {
+          completed++;
+          const rec = records[s.id];
+          let storeFailed = false;
+          QUESTIONS.forEach(q => {
+            if (rec.answers[q.num] === '不合格') {
+              storeFailed = true;
+              failCounts[q.num]++;
+            }
+          });
+          if (storeFailed) hasFail++;
+          else allPass++;
+        }
+      });
+
+      const pct = total > 0 ? ((completed / total) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiCompleted').textContent = `${completed} / ${total}`;
+      document.getElementById('kpiCompletedRate').textContent = `完成率 ${pct}%`;
+      document.getElementById('kpiAllPass').textContent = String(allPass);
+      document.getElementById('kpiHasFail').textContent = String(hasFail);
+
+      const maxFail = Math.max(...Object.values(failCounts));
+      if (maxFail === 0) {
+        document.getElementById('kpiTopFail').textContent = '目前無缺失';
+        document.getElementById('kpiTopFailCount').textContent = '表現良好';
+      } else {
+        const topNums = Object.keys(failCounts).filter(k => failCounts[k] === maxFail);
+        document.getElementById('kpiTopFail').textContent = `第${topNums.join('、')}題`;
+        document.getElementById('kpiTopFailCount').textContent = `各 ${maxFail} 家不合格`;
+      }
+
+      // 篩選表格列
+      const kw = state.overviewSearch.trim().toLowerCase();
+      const filtered = activeStores.filter(s => {
+        if (state.overviewBrandFilter !== 'all' && s.brand !== state.overviewBrandFilter) return false;
+        const done = isStoreCompleted(s.id);
+        const tracking = isStoreTracking(s.id);
+        const fail = hasStoreFail(s.id);
+        if (state.overviewStatusFilter === 'done' && !done) return false;
+        if (state.overviewStatusFilter === 'tracking' && !tracking) return false;
+        if (state.overviewStatusFilter === 'fail' && !fail) return false;
+        if (state.overviewStatusFilter === 'pending' && (done || tracking)) return false;
+        if (kw) {
+          const rec = records[s.id];
+          const notesText = rec && rec.notes ? Object.values(rec.notes).join(' ').toLowerCase() : '';
+          const matchTarget = `${s.brand} ${s.store} ${s.region} ${notesText}`.toLowerCase();
+          if (!matchTarget.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('overviewTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-warm-800/60">無符合條件的分店資料</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const rec = records[s.id];
+        const brandColor = BRAND_COLOR_MAP[s.brand] || '#5A7263';
+        const qCells = QUESTIONS.map(q => {
+          const v = rec && rec.answers ? rec.answers[q.num] : '';
+          if (v === '合格') {
+            return '<td class="py-2.5 px-2 text-center"><span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">合格</span></td>';
+          }
+          if (v === '不合格') {
+            return '<td class="py-2.5 px-2 text-center"><span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-red-50 text-red-700 border border-red-200">不合格</span></td>';
+          }
+          return '<td class="py-2.5 px-2 text-center text-warm-800/30">—</td>';
+        }).join('');
+
+        const failNotes = [];
+        if (rec && rec.notes) {
+          QUESTIONS.forEach(q => {
+            if (rec.notes[q.num]) {
+              failNotes.push(`Q${q.num}: ${rec.notes[q.num]}`);
+            }
+          });
+        }
+
+        const callLogs = getStoreCallLogs(s.id);
+        const callLogsHtml = callLogs.length > 0
+          ? `<div class="flex flex-col gap-1">${callLogs.map((l, idx) => {
+              const cls = l.status === '接通'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-800 border-amber-200';
+              return `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] border whitespace-nowrap ${cls}">${idx + 1}. ${escapeHtml(formatCallLogString(l))}</span>`;
+            }).join('')}</div>`
+          : '<span class="text-warm-800/35">—</span>';
+
+        return `
+          <tr class="hover:bg-warm-50/80 transition-colors">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${brandColor}"></span>
+                <span class="text-xs font-medium text-warm-800/70">${escapeHtml(s.brand)}</span>
+              </div>
+              <div class="font-semibold text-warm-900">${escapeHtml(s.store)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-warm-800/80 whitespace-nowrap">${rec && rec.datetime ? escapeHtml(rec.datetime) : (callLogs.length > 0 ? '<span class="text-amber-700 font-medium">未接追蹤中</span>' : '<span class="text-warm-800/40">未檢視</span>')}</td>
+            <td class="py-2.5 px-3 text-xs">${callLogsHtml}</td>
+            ${qCells}
+            <td class="py-2.5 px-3 text-xs text-warm-800 max-w-[240px]">
+              ${failNotes.length > 0 ? `<div class="line-clamp-2 text-red-700/90">${escapeHtml(failNotes.join('；'))}</div>` : '<span class="text-warm-800/35">—</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" data-edit-store="${escapeHtml(s.id)}" class="edit-from-overview-btn px-2.5 py-1 rounded-lg bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-700 border border-burgundy-200 text-xs font-semibold transition-colors">
+                ${rec && rec.datetime ? '編輯' : (callLogs.length > 0 ? '繼續追蹤' : '建檔')}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportPeriodCsv() {
+      const records = getPeriodRecords();
+      const headers = [
+        '品牌', '分店名稱', '電話檢視日期時間',
+        '第1題', '第1題說明',
+        '第2題', '第2題說明',
+        '第3題', '第3題說明',
+        '第4題', '第4題說明',
+        '第5題', '第5題說明',
+        '第6題', '第6題說明',
+        '撥打紀錄1', '撥打紀錄2', '撥打紀錄3'
+      ];
+
+      const escapeCsv = val => {
+        const s = String(val ?? '');
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+
+      const rows = [headers.map(escapeCsv).join(',')];
+      getActiveStores().forEach(s => {
+        const rec = records[s.id];
+        const line = [
+          s.brand,
+          s.store,
+          rec ? (rec.datetime || '') : '',
+          rec && rec.answers ? (rec.answers[1] || '') : '',
+          rec && rec.notes ? (rec.notes[1] || '') : '',
+          rec && rec.answers ? (rec.answers[2] || '') : '',
+          rec && rec.notes ? (rec.notes[2] || '') : '',
+          rec && rec.answers ? (rec.answers[3] || '') : '',
+          rec && rec.notes ? (rec.notes[3] || '') : '',
+          rec && rec.answers ? (rec.answers[4] || '') : '',
+          rec && rec.notes ? (rec.notes[4] || '') : '',
+          rec && rec.answers ? (rec.answers[5] || '') : '',
+          rec && rec.notes ? (rec.notes[5] || '') : '',
+          rec && rec.answers ? (rec.answers[6] || '') : '',
+          rec && rec.notes ? (rec.notes[6] || '') : '',
+          rec && Array.isArray(rec.callLogs) ? (rec.callLogs[0] || '') : '',
+          rec && Array.isArray(rec.callLogs) ? (rec.callLogs[1] || '') : '',
+          rec && Array.isArray(rec.callLogs) ? (rec.callLogs[2] || '') : ''
+        ];
+        rows.push(line.map(escapeCsv).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `電話檢視_${state.period}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`已匯出「電話檢視_${state.period}.csv」`, 'success');
+    }
+
+    // =========================================================================
+    // 6. 儲存、驗證與 GAS 雲端同步
+    // =========================================================================
+    async function fetchPeriodFromGas(period) {
+      if (!isGasNativeEnv() && !state.gasUrl) return;
+      try {
+        let data;
+        if (isGasNativeEnv()) {
+          data = await callGasNative('apiGetPeriodData', period);
+        } else {
+          data = await callGasApi(state.gasUrl, 'getPeriodData', { period }, 'GET');
+        }
+        if (!data || !data.ok) throw new Error((data && data.error) || '讀取失敗');
+
+        if ((Array.isArray(data.stores) && data.stores.length > 0) || (Array.isArray(data.questions) && data.questions.length > 0)) {
+          applyMasterConfig(data.brands, data.stores, data.inspectors, data.questions);
+          safeStorageSet(STORAGE_KEY_MASTER_CACHE, {
+            brands: data.brands,
+            stores: data.stores,
+            inspectors: data.inspectors,
+            questions: data.questions
+          });
+        }
+        const map = {};
+        (data.records || []).forEach(r => {
+          const id = `${r.brand}__${r.store}`;
+          const hasLogs = Array.isArray(r.callLogs) && r.callLogs.some(Boolean);
+          if (r.datetime || Object.values(r.answers || {}).some(Boolean) || hasLogs) {
+            map[id] = r;
+          }
+        });
+        state.recordsByPeriod[period] = map;
+
+        if (data.exists && Array.isArray(data.sheetStores) && data.sheetStores.length > 0) {
+          const sheetStoreList = data.sheetStores.map(s => ({
+            id: `${s.brand}__${s.store}`,
+            brand: s.brand,
+            store: s.store,
+            region: s.region || ''
+          }));
+          if (data.isHistorical) {
+            // 歷史期別：嚴格保留當時試算表內的舊分店清單
+            state.storesByPeriod[period] = sheetStoreList;
+          } else {
+            // 當期與未來期別：即時跟隨設定表最新「營運中」分店清單；
+            // 若試算表內有已停業但當期已有稽核或撥打紀錄的分店，則保留於最下方避免資料遺失
+            const activeIds = new Set(STORES.map(s => s.id));
+            const extraAudited = sheetStoreList.filter(s => !activeIds.has(s.id) && Boolean(map[s.id]));
+            state.storesByPeriod[period] = [...STORES, ...extraAudited];
+          }
+        } else {
+          delete state.storesByPeriod[period];
+        }
+        safeStorageSet(STORAGE_KEY_RECORDS, state.recordsByPeriod);
+        const periodStores = getActiveStores(period);
+        const keepSelected = state.selectedStoreId && periodStores.some(s => s.id === state.selectedStoreId)
+          ? state.selectedStoreId
+          : '';
+        loadStoreDraft(keepSelected);
+        renderOverview();
+        showToast(`已同步雲端「${data.sheetName || ('電話檢視_' + period)}」（該期共 ${periodStores.length} 家分店）`, 'info');
+      } catch (err) {
+        showToast(`雲端讀取失敗：${err.message}`, 'error');
+      }
+    }
+
+    async function saveCurrentRecord() {
+      if (state.isSaving || !state.draft) return;
+
+      const dateVal = document.getElementById('auditDateInput').value.trim();
+      const timeVal = document.getElementById('auditTimeInput').value.trim();
+      const inspectorVal = state.inspector || '';
+
+      const logs = state.draft.callLogs || [];
+      const missedCount = logs.filter(l => l.status === '未接').length;
+      const hasConnected = logs.some(l => l.status === '接通');
+      const answeredCount = QUESTIONS.filter(q => state.draft.answers[q.num] === '合格' || state.draft.answers[q.num] === '不合格').length;
+      const trackingOnly = isDraftTrackingOnly();
+
+      // 電話撥打紀錄為必填（至少 1 筆）
+      if (logs.length === 0) {
+        showToast('電話撥打紀錄為必填，請至少新增一筆「記錄未接」或「記錄接通」', 'error');
+        const card = document.getElementById('callLogCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // 檢查所有撥打紀錄皆須填妥日期與時間
+      const missingTimeIdx = logs.findIndex(l => !l.date || !l.time);
+      if (missingTimeIdx >= 0) {
+        showToast(`請補填第 ${missingTimeIdx + 1} 筆撥打紀錄的日期與時間`, 'error');
+        const card = document.getElementById('callLogCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // 若六題有作答紀錄（且未滿 3 次未接自動結案），必須要有「接通」紀錄才可存檔
+      if (answeredCount > 0 && missedCount < 3 && !hasConnected) {
+        showToast('六題已有檢視紀錄，必須先新增一筆「接通」撥打紀錄才可存檔', 'error');
+        const card = document.getElementById('callLogCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      let recordPayload;
+      if (trackingOnly) {
+        const formattedLogs = logs.map(formatCallLogString).filter(Boolean).slice(0, 3);
+        recordPayload = {
+          brand: state.draft.brand,
+          store: state.draft.store,
+          datetime: '',
+          answers: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+          notes: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+          callLogs: formattedLogs,
+          inspector: inspectorVal
+        };
+      } else {
+        if (!dateVal) {
+          showToast('請填寫電話檢視日期', 'error');
+          document.getElementById('auditDateInput').focus();
+          return;
+        }
+
+        if (!timeVal) {
+          showToast('請填寫撥打時間', 'error');
+          document.getElementById('auditTimeInput').focus();
+          return;
+        }
+
+        const missingAnswers = [];
+        const missingNotes = [];
+        QUESTIONS.forEach(q => {
+          const ans = state.draft.answers[q.num];
+          const note = (state.draft.notes[q.num] || '').trim();
+          if (!ans) missingAnswers.push(q.num);
+          if (ans === '不合格' && !note) missingNotes.push(q.num);
+        });
+
+        if (missingAnswers.length > 0) {
+          showToast(`尚有第 ${missingAnswers.join('、')} 題未判定合格/不合格`, 'error');
+          const el = document.getElementById(`question-card-${missingAnswers[0]}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        if (missingNotes.length > 0) {
+          showToast(`第 ${missingNotes.join('、')} 題選為「不合格」，請填寫缺失說明`, 'error');
+          const inputEl = document.getElementById(`note-input-${missingNotes[0]}`);
+          if (inputEl) {
+            inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            inputEl.focus();
+          }
+          return;
+        }
+
+        const formattedLogs = logs.map(formatCallLogString).filter(Boolean).slice(0, 3);
+        recordPayload = {
+          brand: state.draft.brand,
+          store: state.draft.store,
+          datetime: formatDateTimeForSheet(dateVal, timeVal),
+          answers: { ...state.draft.answers },
+          notes: Object.fromEntries(QUESTIONS.map(q => [q.num, (state.draft.notes[q.num] || '').trim()])),
+          callLogs: formattedLogs,
+          inspector: inspectorVal
+        };
+      }
+
+      state.inspector = inspectorVal;
+      safeStorageSet(STORAGE_KEY_INSPECTOR, inspectorVal);
+
+      const saveBtn = document.getElementById('saveRecordBtn');
+      const saveLabel = document.getElementById('saveBtnLabel');
+      const originalLabel = saveLabel.textContent;
+
+      if (isGasNativeEnv() || state.gasUrl) {
+        state.isSaving = true;
+        saveBtn.disabled = true;
+        saveLabel.textContent = '寫入 Google 試算表中...';
+        try {
+          let data;
+          if (isGasNativeEnv()) {
+            data = await callGasNative('apiSaveRecord', state.period, recordPayload);
+          } else {
+            data = await callGasApi(state.gasUrl, 'saveRecord', {
+              period: state.period,
+              record: recordPayload
+            }, 'POST');
+          }
+          if (!data || !data.ok) throw new Error((data && data.error) || '寫入失敗');
+          getPeriodRecords()[state.selectedStoreId] = recordPayload;
+          safeStorageSet(STORAGE_KEY_RECORDS, state.recordsByPeriod);
+          showToast(
+            trackingOnly
+              ? `已暫存「${recordPayload.brand} ${recordPayload.store}」未接紀錄（${missedCount}/3）至試算表`
+              : `已成功寫入「${recordPayload.brand} ${recordPayload.store}」至試算表！`,
+            'success'
+          );
+        } catch (err) {
+          showToast(`寫入失敗：${err.message}`, 'error');
+          state.isSaving = false;
+          saveBtn.disabled = false;
+          saveLabel.textContent = originalLabel;
+          return;
+        }
+        state.isSaving = false;
+        saveBtn.disabled = false;
+        saveLabel.textContent = originalLabel;
+      } else {
+        getPeriodRecords()[state.selectedStoreId] = recordPayload;
+        safeStorageSet(STORAGE_KEY_RECORDS, state.recordsByPeriod);
+        showToast(
+          trackingOnly
+            ? `已暫存「${recordPayload.brand} ${recordPayload.store}」未接紀錄（${missedCount}/3）`
+            : `已儲存「${recordPayload.brand} ${recordPayload.store}」建檔紀錄`,
+          'success'
+        );
+      }
+
+      captureDraftBaseline();
+      renderSidebar();
+      renderFormHeader();
+      renderCallLogs();
+      renderOverview();
+    }
+
+    async function deleteCurrentRecord() {
+      const storeId = state.selectedStoreId;
+      const storeObj = getActiveStores().find(s => s.id === storeId);
+      if (!storeObj) return;
+
+      if (isGasNativeEnv() || state.gasUrl) {
+        try {
+          let data;
+          if (isGasNativeEnv()) {
+            data = await callGasNative('apiClearRecord', state.period, storeObj.brand, storeObj.store);
+          } else {
+            data = await callGasApi(state.gasUrl, 'clearRecord', {
+              period: state.period,
+              brand: storeObj.brand,
+              store: storeObj.store
+            }, 'POST');
+          }
+          if (!data || !data.ok) throw new Error((data && data.error) || '清除失敗');
+        } catch (err) {
+          showToast(`雲端清除失敗：${err.message}`, 'error');
+          return;
+        }
+      }
+
+      delete getPeriodRecords()[storeId];
+      safeStorageSet(STORAGE_KEY_RECORDS, state.recordsByPeriod);
+      loadStoreDraft(storeId);
+      renderOverview();
+      showToast(`已清除「${storeObj.store}」本期檢視紀錄`, 'info');
+    }
+
+    function jumpToNextPending() {
+      const allActive = getActiveStores();
+      const brandFilter = state.sidebarBrandFilter || 'all';
+      const pool = brandFilter === 'all' ? allActive : allActive.filter(s => s.brand === brandFilter);
+      if (pool.length === 0) {
+        showToast('目前篩選條件下沒有分店資料', 'info');
+        return;
+      }
+      const currentIdx = pool.findIndex(s => s.id === state.selectedStoreId);
+      const ordered = currentIdx >= 0
+        ? [...pool.slice(currentIdx + 1), ...pool.slice(0, currentIdx + 1)]
+        : pool;
+      const next = ordered.find(s => !isStoreCompleted(s.id));
+      if (!next) {
+        const scopeLabel = brandFilter === 'all' ? `本期 ${pool.length} 家分店` : `「${brandFilter}」本期 ${pool.length} 家分店`;
+        showToast(`${scopeLabel}皆已完成電話檢視！`, 'success');
+        return;
+      }
+      confirmDiscardIfDirty(() => {
+        loadStoreDraft(next.id);
+        if (window.innerWidth < 1024) {
+          const formArea = document.getElementById('formWorkArea');
+          if (formArea) formArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        showToast(`已切換至：${next.brand} ${next.store}`, 'info');
+      });
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const formSec = document.getElementById('viewForm');
+      const overviewSec = document.getElementById('viewOverview');
+      const tabForm = document.getElementById('tabFormBtn');
+      const tabOverview = document.getElementById('tabOverviewBtn');
+
+      if (viewName === 'form') {
+        formSec.classList.remove('hidden');
+        overviewSec.classList.add('hidden');
+        tabForm.className = 'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors bg-burgundy-700 text-white shadow-xs flex items-center gap-1.5';
+        tabOverview.className = 'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors text-warm-800 hover:text-warm-900 flex items-center gap-1.5';
+      } else {
+        formSec.classList.add('hidden');
+        overviewSec.classList.remove('hidden');
+        tabOverview.className = 'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors bg-burgundy-700 text-white shadow-xs flex items-center gap-1.5';
+        tabForm.className = 'px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors text-warm-800 hover:text-warm-900 flex items-center gap-1.5';
+        renderOverview();
+      }
+    }
+
+    // =========================================================================
+    // 7. 事件繫結與初始化
+    // =========================================================================
+    function applyMasterConfig(brandsList, storesList, inspectorsList, questionsList) {
+      if (Array.isArray(brandsList) && brandsList.length > 0) {
+        BRANDS = brandsList.map(b => ({ name: b.name, color: b.color || '#5A7263' }));
+        BRAND_COLOR_MAP = Object.fromEntries(BRANDS.map(b => [b.name, b.color]));
+      }
+      if (Array.isArray(storesList) && storesList.length > 0) {
+        STORES = storesList.map(s => ({
+          id: `${s.brand}__${s.store}`,
+          brand: s.brand,
+          store: s.store,
+          region: s.region || ''
+        }));
+      }
+      // 檢視人員由密碼驗證自動帶入並鎖定顯示
+      const inspDisplay = document.getElementById('inspectorDisplay');
+      if (inspDisplay && state.inspector) {
+        inspDisplay.value = state.inspector;
+      }
+      if (Array.isArray(questionsList)) {
+        QUESTIONS = questionsList.slice(0, 6).map((q, idx) => {
+          const num = Number(q.num) || (idx + 1);
+          return {
+            num,
+            shortTitle: String(q.shortTitle || '').trim(),
+            isKey: Boolean(q.isKey),
+            text: String(q.text || '').trim()
+          };
+        });
+      }
+      initBrandDropdowns();
+      const periodStores = getActiveStores();
+      if (
+        state.selectedStoreId &&
+        !STORES.some(s => s.id === state.selectedStoreId) &&
+        !periodStores.some(s => s.id === state.selectedStoreId)
+      ) {
+        state.selectedStoreId = '';
+      }
+    }
+
+    function initBrandDropdowns() {
+      const prevSidebar = document.getElementById('sidebarBrandFilter').value || 'all';
+      const prevOverview = document.getElementById('overviewBrandFilter').value || 'all';
+      const optionsHtml = '<option value="all">全部品牌</option>' +
+        BRANDS.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+      const sEl = document.getElementById('sidebarBrandFilter');
+      const oEl = document.getElementById('overviewBrandFilter');
+      sEl.innerHTML = optionsHtml;
+      oEl.innerHTML = optionsHtml;
+      sEl.value = [...sEl.options].some(o => o.value === prevSidebar) ? prevSidebar : 'all';
+      oEl.value = [...oEl.options].some(o => o.value === prevOverview) ? prevOverview : 'all';
+    }
+
+    function bindEvents() {
+      // 分頁切換
+      document.getElementById('tabFormBtn').addEventListener('click', () => switchView('form'));
+      document.getElementById('tabOverviewBtn').addEventListener('click', () => switchView('overview'));
+
+      // 年份與雙月期別切換（僅讀取或以最新營運中名單預覽，實際儲存時才由後端建立新分頁）
+      const handlePeriodChange = () => {
+        const prevPeriod = state.period;
+        const y = document.getElementById('yearSelect').value;
+        const bm = document.getElementById('bimonthSelect').value;
+        const nextPeriod = `${y}_${bm}`;
+        if (nextPeriod === prevPeriod) return;
+
+        const doSwitch = async () => {
+          state.period = nextPeriod;
+          state.selectedStoreId = '';
+          if (isGasNativeEnv() || state.gasUrl) {
+            showLoadingOverlay();
+            try {
+              await fetchPeriodFromGas(state.period);
+            } finally {
+              hideLoadingOverlay();
+            }
+          } else {
+            loadStoreDraft(state.selectedStoreId);
+            renderOverview();
+          }
+        };
+
+        const restorePrev = () => {
+          const [py, pbm] = prevPeriod.split('_');
+          if (py) document.getElementById('yearSelect').value = py;
+          if (pbm) document.getElementById('bimonthSelect').value = pbm;
+        };
+
+        confirmDiscardIfDirty(doSwitch, restorePrev);
+      };
+      document.getElementById('yearSelect').addEventListener('change', handlePeriodChange);
+      document.getElementById('bimonthSelect').addEventListener('change', handlePeriodChange);
+
+      // 左側品牌與狀態篩選
+      document.getElementById('sidebarBrandFilter').addEventListener('change', e => {
+        state.sidebarBrandFilter = e.target.value;
+        renderSidebar();
+      });
+
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sidebarStatusFilter = btn.dataset.statusFilter;
+          renderSidebar();
+        });
+      });
+
+      document.getElementById('nextPendingBtn').addEventListener('click', jumpToNextPending);
+
+      // 左側點擊切換分店（事件委派；手機版自動捲動至表單區）
+      document.getElementById('storeListContainer').addEventListener('click', e => {
+        const btn = e.target.closest('.store-item-btn');
+        if (!btn) return;
+        const targetId = btn.dataset.storeId;
+        if (targetId === state.selectedStoreId) return;
+        confirmDiscardIfDirty(() => {
+          loadStoreDraft(targetId);
+          if (window.innerWidth < 1024) {
+            const formArea = document.getElementById('formWorkArea');
+            if (formArea) formArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      // 日期、時間、檢視者輸入同步
+      const syncAuditDate = e => { if (state.draft) state.draft.date = e.target.value; };
+      const syncAuditTime = e => { if (state.draft) state.draft.time = e.target.value; };
+      document.getElementById('auditDateInput').addEventListener('change', syncAuditDate);
+      document.getElementById('auditDateInput').addEventListener('input', syncAuditDate);
+      document.getElementById('auditTimeInput').addEventListener('change', syncAuditTime);
+      document.getElementById('auditTimeInput').addEventListener('input', syncAuditTime);
+      // 密碼驗證表單與登出事件
+      document.getElementById('toggleAuthPwdBtn').addEventListener('click', () => {
+        const input = document.getElementById('authPasswordInput');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('authForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const input = document.getElementById('authPasswordInput');
+        const pwd = input.value.trim();
+        const errBox = document.getElementById('authErrorBox');
+        const errText = document.getElementById('authErrorText');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const submitLabel = document.getElementById('authSubmitLabel');
+
+        errBox.classList.add('hidden');
+        if (!pwd) {
+          errText.textContent = '請輸入SEOE同仁密碼';
+          errBox.classList.remove('hidden');
+          input.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitLabel.textContent = '驗證身分中...';
+        try {
+          let result;
+          if (isGasNativeEnv()) {
+            result = await callGasNative('apiVerifyInspector', pwd);
+          } else if (state.gasUrl) {
+            result = await callGasApi(state.gasUrl, 'verifyPassword', { password: pwd }, 'POST');
+          } else {
+            result = { ok: false, error: '尚未連線至雲端清單，請於 GAS 網頁應用程式開啟或先設定 GAS 網址' };
+          }
+
+          if (!result || !result.ok || !result.name) {
+            throw new Error((result && result.error) || '密碼錯誤');
+          }
+
+          input.value = '';
+          await completeAuthentication(result.name);
+          showToast(`歡迎回來，${result.name}！已完成身分驗證`, 'success');
+        } catch (err) {
+          errText.textContent = err.message || '驗證失敗，請重試';
+          errBox.classList.remove('hidden');
+          input.focus();
+          input.select();
+        } finally {
+          submitBtn.disabled = false;
+          submitLabel.textContent = '驗證並進入系統';
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state.isAuthenticated = false;
+        state.inspector = '';
+        safeSessionSet(SESSION_KEY_AUTH_USER, null);
+        document.getElementById('headerUserBadge').classList.add('hidden');
+        document.getElementById('headerUserBadge').classList.remove('flex');
+        document.getElementById('inspectorDisplay').value = '';
+        document.getElementById('authOverlay').classList.remove('hidden');
+        document.getElementById('authErrorBox').classList.add('hidden');
+        document.getElementById('authPasswordInput').value = '';
+        setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+      });
+      document.getElementById('fillNowBtn').addEventListener('click', () => {
+        if (!state.draft) return;
+        const now = getTodayDateAndTime();
+        state.draft.date = now.date;
+        state.draft.time = now.time;
+        document.getElementById('auditDateInput').value = now.date;
+        document.getElementById('auditTimeInput').value = now.time;
+      });
+
+      // 全設合格 & 重設表單
+      document.getElementById('markAllPassBtn').addEventListener('click', () => {
+        if (!state.draft) return;
+        QUESTIONS.forEach(q => { state.draft.answers[q.num] = '合格'; });
+        renderCallLogs();
+        renderQuestions();
+        renderSummaryBar();
+      });
+
+      document.getElementById('clearFormBtn').addEventListener('click', () => {
+        if (!state.draft) return;
+        const hasAnyInput =
+          (state.draft.callLogs && state.draft.callLogs.length > 0) ||
+          QUESTIONS.some(q => state.draft.answers[q.num] || (state.draft.notes[q.num] || '').trim());
+        const doReset = () => {
+          QUESTIONS.forEach(q => {
+            state.draft.answers[q.num] = '';
+            state.draft.notes[q.num] = '';
+          });
+          state.draft.callLogs = [];
+          renderCallLogs();
+          renderQuestions();
+          renderSummaryBar();
+          showToast('已重設目前表單內容', 'info');
+        };
+        if (!hasAnyInput) {
+          doReset();
+          return;
+        }
+        openConfirmModal(
+          '確認重設目前表單？',
+          '這將清空畫面中尚未存檔的 6 題評分、備註與撥打紀錄（不會影響試算表已存檔資料）。',
+          doReset,
+          { confirmText: '確定重設', tone: 'amber' }
+        );
+      });
+
+      // 取得上方已輸入的電話檢視日期與撥打時間（僅在欄位空白時才補入當下時間）
+      function getSelectedAuditDateAndTime() {
+        const now = getTodayDateAndTime();
+        const dateInputEl = document.getElementById('auditDateInput');
+        const timeInputEl = document.getElementById('auditTimeInput');
+        const dateVal = (dateInputEl && dateInputEl.value ? dateInputEl.value.trim() : '') || (state.draft && state.draft.date ? state.draft.date.trim() : '') || now.date;
+        const timeVal = (timeInputEl && timeInputEl.value ? timeInputEl.value.trim() : '') || (state.draft && state.draft.time ? state.draft.time.trim() : '') || now.time;
+        if (state.draft) {
+          state.draft.date = dateVal;
+          state.draft.time = timeVal;
+        }
+        if (dateInputEl && !dateInputEl.value) dateInputEl.value = dateVal;
+        if (timeInputEl && !timeInputEl.value) timeInputEl.value = timeVal;
+        return { date: dateVal, time: timeVal };
+      }
+
+      // 電話撥打紀錄（最多 3 筆：未接 / 接通）
+      document.getElementById('addMissedCallBtn').addEventListener('click', () => {
+        if (!state.draft || state.draft.callLogs.length >= 3) return;
+        const selected = getSelectedAuditDateAndTime();
+        state.draft.callLogs.push({
+          date: selected.date,
+          time: selected.time,
+          status: '未接',
+          inspector: state.inspector || ''
+        });
+        const triggered = applyThreeMissedAutoFail();
+        renderCallLogs();
+        renderQuestions();
+        renderSummaryBar();
+        if (triggered) {
+          showToast('已累計 3 次電話未接，系統已自動將 6 題標記不合格並填入「電話撥打三通未接，不給分」', 'info');
+        }
+      });
+
+      document.getElementById('addConnectedCallBtn').addEventListener('click', () => {
+        if (!state.draft || state.draft.callLogs.length >= 3) return;
+        const selected = getSelectedAuditDateAndTime();
+        state.draft.callLogs.push({
+          date: selected.date,
+          time: selected.time,
+          status: '接通',
+          inspector: state.inspector || ''
+        });
+        state.draft.date = selected.date;
+        state.draft.time = selected.time;
+        document.getElementById('auditDateInput').value = selected.date;
+        document.getElementById('auditTimeInput').value = selected.time;
+        renderCallLogs();
+        showToast('已依上方電話檢視日期時間記錄接通', 'info');
+      });
+
+      const callLogListEl = document.getElementById('callLogList');
+      callLogListEl.addEventListener('change', e => {
+        if (!e.target.classList.contains('call-log-input')) return;
+        const idx = Number(e.target.dataset.logIdx);
+        const field = e.target.dataset.logField;
+        if (!state.draft || !state.draft.callLogs[idx]) return;
+        const log = state.draft.callLogs[idx];
+        log[field] = e.target.value;
+        if (log.status === '接通' && log.date && (field === 'status' || field === 'date' || field === 'time')) {
+          state.draft.date = log.date;
+          state.draft.time = log.time || '';
+          document.getElementById('auditDateInput').value = state.draft.date;
+          document.getElementById('auditTimeInput').value = state.draft.time;
+        }
+        const triggered = applyThreeMissedAutoFail();
+        const reverted = !triggered && revertThreeMissedAutoFailIfNeeded();
+        renderCallLogs();
+        if (triggered) {
+          renderQuestions();
+          renderSummaryBar();
+          showToast('已累計 3 次電話未接，系統已自動將 6 題標記不合格並填入「電話撥打三通未接，不給分」', 'info');
+        } else if (reverted) {
+          renderQuestions();
+          renderSummaryBar();
+          showToast('已取消三通未接判定，並還原自動帶入的 6 題不合格紀錄', 'info');
+        }
+      });
+
+      callLogListEl.addEventListener('click', e => {
+        const rmBtn = e.target.closest('.remove-call-log-btn');
+        if (!rmBtn || !state.draft) return;
+        const idx = Number(rmBtn.dataset.removeLog);
+        state.draft.callLogs.splice(idx, 1);
+        const reverted = revertThreeMissedAutoFailIfNeeded();
+        renderCallLogs();
+        if (reverted) {
+          renderQuestions();
+          renderSummaryBar();
+          showToast('已取消三通未接判定，並還原自動帶入的 6 題不合格紀錄', 'info');
+        }
+      });
+
+      // 題目區點擊與輸入（事件委派）
+      const qContainer = document.getElementById('questionsContainer');
+      qContainer.addEventListener('click', e => {
+        const ansBtn = e.target.closest('.q-answer-btn');
+        if (ansBtn) {
+          if (!state.draft) return;
+          const qNum = Number(ansBtn.dataset.q);
+          state.draft.answers[qNum] = ansBtn.dataset.val;
+          renderCallLogs();
+          updateQuestionCardUI(qNum);
+          renderSummaryBar();
+          if (ansBtn.dataset.val === '不合格') {
+            const noteEl = document.getElementById(`note-input-${qNum}`);
+            if (noteEl) noteEl.focus();
+          }
+          return;
+        }
+
+        const clearBtn = e.target.closest('.clear-note-btn');
+        if (clearBtn) {
+          if (!state.draft) return;
+          const qNum = Number(clearBtn.dataset.clearNote);
+          state.draft.notes[qNum] = '';
+          const noteEl = document.getElementById(`note-input-${qNum}`);
+          if (noteEl) noteEl.value = '';
+          clearBtn.remove();
+          updateQuestionCardUI(qNum);
+        }
+      });
+
+      qContainer.addEventListener('input', e => {
+        if (e.target.classList.contains('q-note-input')) {
+          const qNum = Number(e.target.dataset.q);
+          state.draft.notes[qNum] = e.target.value;
+        }
+      });
+
+      // 儲存與清除紀錄
+      document.getElementById('saveRecordBtn').addEventListener('click', saveCurrentRecord);
+      document.getElementById('deleteRecordBtn').addEventListener('click', () => {
+        const storeObj = getActiveStores().find(s => s.id === state.selectedStoreId);
+        if (!storeObj) return;
+        const periodLabel = formatPeriodLabel(state.period);
+        openConfirmModal(
+          `確認清除「${storeObj.store}」紀錄？`,
+          `這將清除 ${periodLabel}「${storeObj.brand} ${storeObj.store}」的電話檢視日期、撥打紀錄與 6 題紀錄。`,
+          deleteCurrentRecord
+        );
+      });
+
+      // 確認視窗
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeConfirmModal(true));
+      document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+        const fn = state.confirmAction;
+        closeConfirmModal();
+        if (fn) await fn();
+      });
+
+      // 總覽篩選與編輯跳轉
+      document.getElementById('overviewSearchInput').addEventListener('input', e => {
+        state.overviewSearch = e.target.value;
+        renderOverview();
+      });
+      document.getElementById('overviewBrandFilter').addEventListener('change', e => {
+        state.overviewBrandFilter = e.target.value;
+        renderOverview();
+      });
+      document.getElementById('overviewStatusFilter').addEventListener('change', e => {
+        state.overviewStatusFilter = e.target.value;
+        renderOverview();
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportPeriodCsv);
+
+      document.getElementById('overviewTableBody').addEventListener('click', e => {
+        const btn = e.target.closest('.edit-from-overview-btn');
+        if (!btn) return;
+        const targetId = btn.dataset.editStore;
+        if (targetId === state.selectedStoreId) {
+          switchView('form');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        confirmDiscardIfDirty(() => {
+          loadStoreDraft(targetId);
+          switchView('form');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // GAS 連線設定 Modal
+      const settingsModal = document.getElementById('settingsModal');
+      const gasStatusBox = document.getElementById('gasStatusBox');
+
+      const openSettingsModal = () => {
+        document.getElementById('gasUrlInput').value = state.gasUrl || '';
+        gasStatusBox.classList.add('hidden');
+        settingsModal.classList.remove('hidden');
+      };
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      const authOpenSettingsBtn = document.getElementById('authOpenSettingsBtn');
+      if (authOpenSettingsBtn) authOpenSettingsBtn.addEventListener('click', openSettingsModal);
+
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('resetDemoModeBtn').addEventListener('click', () => {
+        state.gasUrl = '';
+        safeStorageSet(STORAGE_KEY_GAS_URL, '');
+        document.getElementById('gasUrlInput').value = '';
+        renderSyncBadge();
+        settingsModal.classList.add('hidden');
+        showToast('已切換回本機預覽模式', 'info');
+      });
+
+      document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
+        const url = document.getElementById('gasUrlInput').value.trim();
+        if (!url) {
+          state.gasUrl = '';
+          safeStorageSet(STORAGE_KEY_GAS_URL, '');
+          renderSyncBadge();
+          settingsModal.classList.add('hidden');
+          return;
+        }
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+          gasStatusBox.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200';
+          gasStatusBox.textContent = '網址格式不正確，請確認為 https://script.google.com/macros/s/.../exec';
+          gasStatusBox.classList.remove('hidden');
+          return;
+        }
+
+        gasStatusBox.className = 'p-3 rounded-xl text-xs font-medium bg-warm-100 text-warm-800';
+        gasStatusBox.textContent = '正在測試連線至 Google Apps Script...';
+        gasStatusBox.classList.remove('hidden');
+
+        try {
+          const data = await callGasApi(url, 'ping', {}, 'GET');
+          if (!data.ok) throw new Error(data.error || '驗證失敗');
+          state.gasUrl = url;
+          safeStorageSet(STORAGE_KEY_GAS_URL, url);
+          renderSyncBadge();
+          const cloudSetupWrap = document.getElementById('authCloudSetupWrap');
+          if (cloudSetupWrap) cloudSetupWrap.classList.add('hidden');
+          settingsModal.classList.add('hidden');
+          showToast(`連線成功：${data.spreadsheetTitle || '服務稽核_電話檢視'}`, 'success');
+          if (state.isAuthenticated) {
+            await fetchPeriodFromGas(state.period);
+          }
+        } catch (err) {
+          gasStatusBox.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200';
+          gasStatusBox.textContent = `連線失敗：${err.message}（請確認部署權限已設為「所有人」）`;
+        }
+      });
+    }
+
+    function showLoadingOverlay() {
+      const el = document.getElementById('loadingOverlay');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function hideLoadingOverlay() {
+      const el = document.getElementById('loadingOverlay');
+      if (el) el.classList.add('hidden');
+    }
+
+    async function completeAuthentication(inspectorName) {
+      state.isAuthenticated = true;
+      state.inspector = inspectorName;
+      safeSessionSet(SESSION_KEY_AUTH_USER, inspectorName);
+      safeStorageSet(STORAGE_KEY_INSPECTOR, inspectorName);
+
+      document.getElementById('headerUserName').textContent = inspectorName;
+      const badge = document.getElementById('headerUserBadge');
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+      document.getElementById('inspectorDisplay').value = inspectorName;
+      if (state.draft) state.draft.inspector = inspectorName;
+      document.getElementById('authOverlay').classList.add('hidden');
+
+      state.selectedStoreId = '';
+      if (isGasNativeEnv() || state.gasUrl) {
+        showLoadingOverlay();
+        try {
+          await fetchPeriodFromGas(state.period);
+        } finally {
+          hideLoadingOverlay();
+        }
+      }
+    }
+
+    function initApp() {
+      const savedGas = safeStorageGet(STORAGE_KEY_GAS_URL, '');
+      state.gasUrl = DEFAULT_GAS_URL || savedGas || '';
+      state.recordsByPeriod = {};
+
+      // 頁尾版權年份自動同步系統當下年份
+      const copyrightYearEl = document.getElementById('copyrightYear');
+      if (copyrightYearEl) {
+        copyrightYearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // 限制複製、剪下、選取、拖移與右鍵選單（輸入框與文字區仍可正常編輯）
+      const isEditableEl = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      document.addEventListener('contextmenu', e => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
+      document.addEventListener('copy', e => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
+      document.addEventListener('cut', e => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
+      document.addEventListener('dragstart', e => e.preventDefault());
+      document.addEventListener('selectstart', e => {
+        if (!isEditableEl(e.target)) e.preventDefault();
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && !isEditableEl(e.target)) {
+          const k = (e.key || '').toLowerCase();
+          if (['c', 'x', 'a', 's', 'u', 'p'].includes(k)) {
+            e.preventDefault();
+          }
+        }
+      });
+
+      // 開啟網頁時自動識別並動態產生年份選單（無年份上限）
+      const currentPeriod = getCurrentPeriodParts();
+      state.period = currentPeriod.period;
+      initYearDropdown(currentPeriod.year);
+      document.getElementById('yearSelect').value = currentPeriod.year;
+      document.getElementById('bimonthSelect').value = currentPeriod.bimonth;
+
+      initBrandDropdowns();
+      bindEvents();
+      renderSyncBadge();
+      loadStoreDraft('');
+      if (window.lucide) lucide.createIcons();
+
+      const cloudSetupWrap = document.getElementById('authCloudSetupWrap');
+      if (cloudSetupWrap) {
+        cloudSetupWrap.classList.toggle('hidden', isGasNativeEnv() || Boolean(state.gasUrl));
+      }
+
+      // 檢查本次瀏覽器工作階段是否已驗證過
+      const sessionUser = safeSessionGet(SESSION_KEY_AUTH_USER, '');
+      if (sessionUser && (isGasNativeEnv() || state.gasUrl)) {
+        completeAuthentication(sessionUser);
+      } else {
+        document.getElementById('authOverlay').classList.remove('hidden');
+        setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
