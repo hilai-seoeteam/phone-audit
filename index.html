@@ -538,14 +538,14 @@
         <div>
           <label for="gasUrlInput" class="block text-xs font-semibold text-warm-900 mb-1.5">Google Apps Script Web App 網址</label>
           <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 text-sm bg-warm-50 border border-warm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-burgundy-600/30" />
-          <p class="text-[11px] text-warm-800/60 mt-1">留空則維持「本機預覽模式」，資料安全暫存於瀏覽器本機。</p>
+          <p class="text-[11px] text-warm-800/60 mt-1">系統須連線至 Google Apps Script 後端進行密碼驗證與即時讀寫。</p>
         </div>
 
         <div id="gasStatusBox" class="hidden p-3 rounded-xl text-xs font-medium"></div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-warm-100">
           <button id="resetDemoModeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-800 text-xs font-semibold transition-colors">
-            切回預覽模式
+            恢復預設連線
           </button>
           <button id="saveGasUrlBtn" type="button" class="px-4 py-2 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
             <i data-lucide="link" class="w-3.5 h-3.5"></i>
@@ -1034,16 +1034,33 @@
       } catch (parseErr) {
         throw new Error('GAS 回傳非 JSON 格式，請確認部署權限已設為「所有人」且網址結尾為 /exec');
       }
-      if (data && data.code === 'UNAUTHORIZED') {
-        handleUnauthorizedSession(data.error);
+      if (data && (data.code === 'UNAUTHORIZED' || (data.error && String(data.error).indexOf('AUTH_REQUIRED') !== -1))) {
+        handleUnauthorizedSession('登入已逾時，請重新輸入密碼。');
       }
       return data;
     }
 
-    function handleUnauthorizedSession(msg) {
+    function setAuthError(msg) {
+      const errText = document.getElementById('authErrorText');
+      if (!errText) return;
+      if (msg) {
+        errText.textContent = msg;
+        errText.classList.remove('hidden');
+      } else {
+        errText.textContent = '';
+        errText.classList.add('hidden');
+      }
+    }
+
+    function clearSensitiveSessionState() {
       state.isAuthenticated = false;
       state.inspector = '';
       state.authToken = '';
+      state.recordsByPeriod = {};
+      state.selectedStoreId = '';
+      BRANDS = [];
+      STORES = [];
+      QUESTIONS = [];
       safeSessionSet(SESSION_KEY_AUTH_USER, null);
       safeSessionSet(SESSION_KEY_AUTH_TOKEN, null);
       const badge = document.getElementById('headerUserBadge');
@@ -1051,13 +1068,23 @@
         badge.classList.add('hidden');
         badge.classList.remove('inline-flex');
       }
+      const inspEl = document.getElementById('inspectorDisplay');
+      if (inspEl) inspEl.value = '';
+    }
+
+    function handleUnauthorizedSession(msg) {
+      hideLoadingOverlay();
+      clearSensitiveSessionState();
       const overlay = document.getElementById('authOverlay');
-      if (overlay) overlay.classList.remove('hidden');
-      const errBox = document.getElementById('authErrorBox');
-      const errText = document.getElementById('authErrorText');
-      if (errBox && errText) {
-        errText.textContent = msg || '登入憑證已過期，請重新輸入密碼驗證';
-        const _et = document.getElementById('authErrorText'); if (_et) _et.classList.remove('hidden');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+      setAuthError(msg || '登入已逾時，請重新輸入密碼。');
+      const inp = document.getElementById('authPasswordInput');
+      if (inp) {
+        inp.value = '';
+        setTimeout(() => inp.focus(), 60);
       }
     }
 
@@ -1077,7 +1104,7 @@
       if (isGasNativeEnv() || state.gasUrl) {
         saveLabel.textContent = trackingOnly ? '暫存未接紀錄至試算表' : '儲存並寫入 Google 試算表';
       } else {
-        saveLabel.textContent = trackingOnly ? '暫存未接紀錄（本機預覽）' : '儲存建檔（本機預覽）';
+        saveLabel.textContent = trackingOnly ? '暫存未接紀錄至試算表' : '儲存並寫入 Google 試算表';
       }
     }
 
@@ -1701,7 +1728,7 @@
       try {
         let data;
         if (isGasNativeEnv()) {
-          data = await callGasNative('apiGetPeriodData', period);
+          data = await callGasNative('apiGetPeriodData', period, state.authToken);
         } else {
           data = await callGasApi(state.gasUrl, 'getPeriodData', { period, token: state.authToken }, 'POST');
         }
@@ -1712,7 +1739,6 @@
           safeStorageSet(STORAGE_KEY_MASTER_CACHE, {
             brands: data.brands,
             stores: data.stores,
-            inspectors: data.inspectors,
             questions: data.questions
           });
         }
@@ -1874,7 +1900,7 @@
         try {
           let data;
           if (isGasNativeEnv()) {
-            data = await callGasNative('apiSaveRecord', state.period, recordPayload);
+            data = await callGasNative('apiSaveRecord', state.period, recordPayload, state.authToken);
           } else {
             data = await callGasApi(state.gasUrl, 'saveRecord', {
               period: state.period,
@@ -1928,7 +1954,7 @@
         try {
           let data;
           if (isGasNativeEnv()) {
-            data = await callGasNative('apiClearRecord', state.period, storeObj.brand, storeObj.store);
+            data = await callGasNative('apiClearRecord', state.period, storeObj.brand, storeObj.store, state.authToken);
           } else {
             data = await callGasApi(state.gasUrl, 'clearRecord', {
               period: state.period,
@@ -2143,15 +2169,12 @@
         e.preventDefault();
         const input = document.getElementById('authPasswordInput');
         const pwd = input.value.trim();
-        const errBox = document.getElementById('authErrorBox');
-        const errText = document.getElementById('authErrorText');
         const submitBtn = document.getElementById('authSubmitBtn');
         const submitLabel = document.getElementById('authSubmitLabel');
 
-        const _et = document.getElementById('authErrorText'); if (_et) _et.classList.add('hidden');
+        setAuthError('');
         if (!pwd) {
-          errText.textContent = '請輸入SEOE同仁密碼';
-          const _et = document.getElementById('authErrorText'); if (_et) _et.classList.remove('hidden');
+          setAuthError('請輸入 SEOE Team 同仁密碼。');
           input.focus();
           return;
         }
@@ -2161,23 +2184,23 @@
         try {
           let result;
           if (isGasNativeEnv()) {
-            result = await callGasNative('apiVerifyInspector', pwd);
+            result = await callGasNative('verifyAuditorLogin', pwd);
           } else if (state.gasUrl) {
             result = await callGasApi(state.gasUrl, 'verifyPassword', { password: pwd }, 'POST');
           } else {
             result = { ok: false, error: '尚未連線至雲端清單，請於 GAS 網頁應用程式開啟或先設定 GAS 網址' };
           }
 
-          if (!result || !result.ok || !result.name) {
-            throw new Error((result && result.error) || '密碼錯誤');
+          const verifiedName = (result && (result.name || (result.user && result.user.name))) || '';
+          if (!result || !result.ok || !verifiedName || !result.token) {
+            throw new Error((result && (result.message || result.error)) || '密碼錯誤，請重新輸入。');
           }
 
           input.value = '';
-          await completeAuthentication(result.name, result.token || '');
-          showToast(`歡迎回來，${result.name}！已完成身分驗證`, 'success');
+          await completeAuthentication(verifiedName, result.token);
+          showToast(`歡迎回來，${verifiedName}！`, 'success');
         } catch (err) {
-          errText.textContent = err.message || '驗證失敗，請重試';
-          const _et = document.getElementById('authErrorText'); if (_et) _et.classList.remove('hidden');
+          setAuthError(err.message || '系統連線失敗，請稍後再試。');
           input.focus();
           input.select();
         } finally {
@@ -2186,19 +2209,27 @@
         }
       });
 
-      document.getElementById('logoutBtn').addEventListener('click', () => {
-        state.isAuthenticated = false;
-        state.inspector = '';
-        state.authToken = '';
-        safeSessionSet(SESSION_KEY_AUTH_USER, null);
-        safeSessionSet(SESSION_KEY_AUTH_TOKEN, null);
-        document.getElementById('headerUserBadge').classList.add('hidden');
-        document.getElementById('headerUserBadge').classList.remove('inline-flex');
-        document.getElementById('inspectorDisplay').value = '';
-        document.getElementById('authOverlay').classList.remove('hidden');
-        const _et = document.getElementById('authErrorText'); if (_et) _et.classList.add('hidden');
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        const oldToken = state.authToken;
+        clearSensitiveSessionState();
+        setAuthError('');
+        const overlay = document.getElementById('authOverlay');
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
         document.getElementById('authPasswordInput').value = '';
         setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+
+        if (oldToken) {
+          try {
+            if (isGasNativeEnv()) {
+              await callGasNative('logoutAuditor', oldToken);
+            } else if (state.gasUrl) {
+              await callGasApi(state.gasUrl, 'logout', { token: oldToken }, 'POST');
+            }
+          } catch (e) {}
+        }
       });
       document.getElementById('fillNowBtn').addEventListener('click', () => {
         if (!state.draft) return;
@@ -2447,12 +2478,12 @@
       });
 
       document.getElementById('resetDemoModeBtn').addEventListener('click', () => {
-        state.gasUrl = '';
+        state.gasUrl = DEFAULT_GAS_URL || '';
         safeStorageSet(STORAGE_KEY_GAS_URL, '');
-        document.getElementById('gasUrlInput').value = '';
+        document.getElementById('gasUrlInput').value = state.gasUrl;
         renderSyncBadge();
         settingsModal.classList.add('hidden');
-        showToast('已切換回本機預覽模式', 'info');
+        showToast('已恢復預設雲端連線設定', 'info');
       });
 
       document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
@@ -2521,7 +2552,11 @@
       badge.classList.add('inline-flex');
       document.getElementById('inspectorDisplay').value = inspectorName;
       if (state.draft) state.draft.inspector = inspectorName;
-      document.getElementById('authOverlay').classList.add('hidden');
+      const overlay = document.getElementById('authOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
 
       state.selectedStoreId = '';
       if (isGasNativeEnv() || state.gasUrl) {
@@ -2588,81 +2623,40 @@
         cloudSetupWrap.classList.toggle('hidden', isGasNativeEnv() || Boolean(state.gasUrl));
       }
 
-      // 檢查本次瀏覽器工作階段是否已驗證過（外部 GitHub 模式須同時具備有效憑證）
-      const sessionUser = safeSessionGet(SESSION_KEY_AUTH_USER, '');
+      // 檢查本次瀏覽器工作階段憑證，並向後端確認 6 小時 Session 仍有效
       const sessionToken = safeSessionGet(SESSION_KEY_AUTH_TOKEN, '');
-      if (sessionUser && (isGasNativeEnv() || (state.gasUrl && sessionToken))) {
-        completeAuthentication(sessionUser, sessionToken);
+      if (sessionToken && (isGasNativeEnv() || state.gasUrl)) {
+        (async () => {
+          try {
+            const chk = isGasNativeEnv()
+              ? await callGasNative('checkAuditorSession', sessionToken)
+              : await callGasApi(state.gasUrl, 'checkSession', { token: sessionToken }, 'POST');
+            const verifiedName = (chk && (chk.name || (chk.user && chk.user.name))) || '';
+            if (chk && chk.ok && verifiedName) {
+              await completeAuthentication(verifiedName, sessionToken);
+              return;
+            }
+          } catch (e) {}
+          clearSensitiveSessionState();
+          const overlay = document.getElementById('authOverlay');
+          if (overlay) {
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+          }
+          setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
+        })();
       } else {
-        document.getElementById('authOverlay').classList.remove('hidden');
+        clearSensitiveSessionState();
+        const overlay = document.getElementById('authOverlay');
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
         setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
       }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
-  </script>
-
-  <script>
-    // 僅供 Canvas 介面預覽使用的模擬資料層（正式部署 ZIP 內的 index.html 不含此段）
-    (function () {
-      if (typeof window.google !== 'undefined' && window.google.script && window.google.script.run) return;
-      const PREVIEW_BRANDS = [
-        { name: '漢來上海湯包', color: '#5A7263' },
-        { name: '上菜片皮鴨', color: '#7D6B5D' },
-        { name: '漢來軒', color: '#64748B' },
-        { name: '溜溜酸菜魚', color: '#8A6F52' },
-        { name: '常粵', color: '#4B6558' },
-        { name: '漢來蔬食', color: '#5B7C65' },
-        { name: '樂蔬', color: '#6E7F68' }
-      ];
-      const PREVIEW_STORES = [
-        { brand: '漢來上海湯包', store: '台北Dream Plaza店', region: '北區' },
-        { brand: '漢來上海湯包', store: '高雄夢時代店', region: '南區' },
-        { brand: '上菜片皮鴨', store: '桃園台茂店', region: '北區' },
-        { brand: '常粵', store: '高雄富民店', region: '南區' },
-        { brand: '漢來蔬食', store: '高雄巨蛋店', region: '南區' }
-      ];
-      const PREVIEW_QUESTIONS = [
-        { num: 1, shortTitle: '※三聲內接起', isKey: true, text: '電話響鈴三聲內迅速接起，並以清晰親切語氣報上品牌分店名稱與問候語。' },
-        { num: 2, shortTitle: '訂位與限制說明', isKey: false, text: '清楚確認訂位日期、時間、人數，並主動說明相關用餐須知與限制。' },
-        { num: 3, shortTitle: '轉接問候交接', isKey: false, text: '如需轉接或暫離，先禮貌告知顧客並完整交接需求，避免顧客重複說明。' },
-        { num: 4, shortTitle: '滿位主動引導', isKey: false, text: '若客滿能主動提供替代餐期、候位方式或其他分店資訊協助引導。' },
-        { num: 5, shortTitle: '※結尾感謝問候', isKey: true, text: '通話結束前禮貌複誦重點並致謝問候，待顧客先掛斷電話後再掛機。' },
-        { num: 6, shortTitle: '仔細聆聽有精神', isKey: false, text: '全程專注聆聽、語調柔和有精神，展現品牌服務溫度。' }
-      ];
-      const previewStoreRecords = {
-        '漢來上海湯包__台北Dream Plaza店': {
-          brand: '漢來上海湯包', store: '台北Dream Plaza店', datetime: '', inspector: 'Albert',
-          answers: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
-          notes: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
-          callLogs: ['2026/12/26 11:15 未接 (Albert)', '2026/12/27 14:20 未接 (Albert)']
-        },
-        '上菜片皮鴨__桃園台茂店': {
-          brand: '上菜片皮鴨', store: '桃園台茂店', datetime: '2026/12/24 15:10', inspector: 'Albert',
-          answers: { 1: '合格', 2: '合格', 3: '合格', 4: '合格', 5: '合格', 6: '合格' },
-          notes: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
-          callLogs: ['2026/12/24 15:10 接通 (Albert)']
-        }
-      };
-
-      window.addEventListener('DOMContentLoaded', () => {
-        setTimeout(() => {
-          applyMasterConfig(PREVIEW_BRANDS, PREVIEW_STORES, ['Albert'], PREVIEW_QUESTIONS);
-          state.isAuthenticated = true;
-          state.inspector = 'Albert（預覽模式）';
-          document.getElementById('headerUserName').textContent = 'Albert（預覽）';
-          const badge = document.getElementById('headerUserBadge');
-          badge.classList.remove('hidden');
-          badge.classList.add('inline-flex');
-          document.getElementById('authOverlay').classList.add('hidden');
-          state.recordsByPeriod[state.period] = JSON.parse(JSON.stringify(previewStoreRecords));
-          renderSidebar();
-          renderOverview();
-          loadStoreDraft('漢來上海湯包__高雄夢時代店');
-          if (window.lucide) lucide.createIcons();
-        }, 60);
-      });
-    })();
   </script>
 </body>
 </html>
