@@ -116,52 +116,66 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col overflow-x-hidden">
 
-  <!-- 密碼驗證登入畫面（同步「服務稽核進度追蹤平台」樣式，未驗證前鎖定系統） -->
-  <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F5F0] p-4">
-    <form id="authForm" class="bg-white rounded-2xl shadow-lg border border-warm-200 w-full max-w-sm px-7 py-8 space-y-5 animate-fade-in">
-      <div class="flex flex-col items-center text-center gap-2.5">
-        <span class="w-11 h-11 rounded-2xl bg-[#1E293B] text-white inline-flex items-center justify-center shadow-sm">
-          <i data-lucide="phone-call" class="w-5 h-5"></i>
-        </span>
-        <h2 class="text-lg font-bold tracking-tight text-warm-900">漢來美食｜服務稽核電話檢視</h2>
-      </div>
-
-      <div class="space-y-2.5">
-        <label for="authPasswordInput" class="block text-xs font-semibold text-[#5E544C]">
-          SEOE Team 同仁密碼
-        </label>
-        <div class="relative">
-          <input id="authPasswordInput" type="password" inputmode="numeric" autocomplete="off" placeholder="請輸入密碼"
-            class="w-full rounded-xl border border-warm-200 bg-white pl-3.5 pr-10 py-2.5 text-base sm:text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-burgundy-600/30 focus:border-burgundy-700" />
-          <button id="toggleAuthPwdBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-warm-800/45 hover:text-warm-900 transition-colors" title="顯示或隱藏密碼">
-            <i data-lucide="eye" class="w-4 h-4"></i>
-          </button>
+  <!-- 密碼驗證登入畫面（維持電話檢視色系，配置與「服務稽核排程平台」一致；預設 hidden 避免重整閃現） -->
+  <div id="authOverlay" class="fixed inset-0 z-50 bg-[#F7F5F0]/95 backdrop-blur-sm flex flex-col justify-between px-4 py-10 hidden">
+    <div class="flex-1 flex items-center justify-center">
+      <div class="w-full max-w-sm bg-white border border-warm-200 rounded-2xl shadow-sm p-8 animate-fade-in">
+        <div class="flex items-center justify-center gap-3 mb-7">
+          <div class="w-10 h-10 rounded-xl bg-[#1E293B] flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="phone-call" class="w-5 h-5 text-white"></i>
+          </div>
+          <h2 class="text-lg font-bold tracking-tight text-warm-900 leading-snug">
+            漢來美食｜服務稽核電話檢視
+          </h2>
         </div>
-        <p id="authErrorText" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <form id="authForm" class="space-y-4">
+          <div>
+            <label for="authPasswordInput" class="block text-xs font-semibold text-[#5E544C] mb-1.5 text-center">
+              SEOE Team 同仁密碼
+            </label>
+            <input
+              id="authPasswordInput"
+              type="tel"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              placeholder="請輸入密碼"
+              style="-webkit-text-security: disc;"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-warm-200 bg-warm-50 text-base sm:text-sm text-warm-900 text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-burgundy-600/30 focus:border-burgundy-700"
+            />
+          </div>
+
+          <p id="authErrorText" class="text-xs text-rose-600 text-center hidden"></p>
+
+          <button
+            id="authSubmitBtn"
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors shadow-sm"
+          >
+            <span id="authSubmitLabel">登入系統</span>
+          </button>
+
+          <div id="authCloudSetupWrap" class="hidden text-center pt-1">
+            <button id="authOpenSettingsBtn" type="button" class="text-xs font-medium text-burgundy-700 hover:underline">
+              尚未連線至雲端清單？點此設定 GAS 網址
+            </button>
+          </div>
+        </form>
       </div>
+    </div>
 
-      <button id="authSubmitBtn" type="submit"
-        class="w-full py-2.5 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-60">
-        <span id="authSubmitLabel">驗證進入</span>
-      </button>
-
-      <div id="authCloudSetupWrap" class="hidden text-center">
-        <button id="authOpenSettingsBtn" type="button" class="text-xs font-medium text-burgundy-700 hover:underline">
-          尚未連線至雲端清單？點此設定 GAS 網址
-        </button>
-      </div>
-
-      <p class="text-[11px] text-center text-[#9A9189] pt-1">
-        Copyright © <span id="loginCopyrightYear">2026</span> Hi-Lai Foods - SEOE Team. All Rights Reserved.
-      </p>
-    </form>
+    <footer class="text-center text-[11px] text-[#9A9189] pt-6">
+      Copyright © <span id="loginCopyrightYear">2026</span> Hi-Lai Foods - SEOE Team. All Rights Reserved.
+    </footer>
   </div>
 
-  <!-- 資料同步中提示視窗 -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-[#1E293B]/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl px-8 py-7 max-w-xs w-full text-center animate-fade-in">
-      <div class="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-burgundy-100 border-t-burgundy-700 animate-spin"></div>
-      <p class="text-base font-bold text-warm-900">資料同步中，請稍後😉</p>
+  <!-- 全螢幕載入與自動登入提示視窗 -->
+  <div id="loadingOverlay" class="fixed inset-0 z-[60] hidden bg-[#1E293B]/35 backdrop-blur-[2px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white border border-warm-200 rounded-2xl px-7 py-6 shadow-xl flex flex-col items-center gap-3 max-w-xs w-full text-center animate-fade-in">
+      <div class="w-8 h-8 border-[3px] border-burgundy-700 border-t-transparent rounded-full animate-spin"></div>
+      <div id="loadingText" class="text-sm font-semibold text-warm-900">資料同步中，請稍候😉</div>
+      <div id="loadingSubText" class="text-[11px] text-[#8E847A]">資料讀取完畢後即可開始操作</div>
     </div>
   </div>
 
@@ -629,6 +643,7 @@
       inspector: '',
       isAuthenticated: false,
       authToken: '',
+      isLoggingIn: false,
       recordsByPeriod: {}, // { '2026_11-12': { storeId: { brand, store, datetime, answers, notes, inspector } } }
       storesByPeriod: {},  // { '2026_11-12': [ { id, brand, store, region }, ... ] } 依各期試算表實際清單呈現
       draft: null, // 當前表單編輯中草稿
@@ -1723,14 +1738,20 @@
     // =========================================================================
     // 6. 儲存、驗證與 GAS 雲端同步
     // =========================================================================
-    async function fetchPeriodFromGas(period) {
-      if (!isGasNativeEnv() && !state.gasUrl) return;
+    async function fetchPeriodFromGas(period, options = {}) {
+      if (!isGasNativeEnv() && !state.gasUrl) return null;
       try {
         let data;
         if (isGasNativeEnv()) {
           data = await callGasNative('apiGetPeriodData', period, state.authToken);
         } else {
           data = await callGasApi(state.gasUrl, 'getPeriodData', { period, token: state.authToken }, 'POST');
+        }
+        if (data && (data.code === 'UNAUTHORIZED' || (data.error && String(data.error).indexOf('AUTH_REQUIRED') !== -1))) {
+          if (!options.suppressUnauthorized) {
+            handleUnauthorizedSession('登入已逾時，請重新輸入密碼。');
+          }
+          return null;
         }
         if (!data || !data.ok) throw new Error((data && data.error) || '讀取失敗');
 
@@ -1779,9 +1800,15 @@
           : '';
         loadStoreDraft(keepSelected);
         renderOverview();
-        showToast(`已同步雲端「${data.sheetName || ('電話檢視_' + period)}」（該期共 ${periodStores.length} 家分店）`, 'info');
+        if (!options.silentToast) {
+          showToast(`已同步雲端「${data.sheetName || ('電話檢視_' + period)}」（該期共 ${periodStores.length} 家分店）`, 'info');
+        }
+        return data;
       } catch (err) {
-        showToast(`雲端讀取失敗：${err.message}`, 'error');
+        if (!options.silentToast) {
+          showToast(`雲端讀取失敗：${err.message}`, 'error');
+        }
+        return null;
       }
     }
 
@@ -2159,18 +2186,29 @@
       document.getElementById('auditDateInput').addEventListener('input', syncAuditDate);
       document.getElementById('auditTimeInput').addEventListener('change', syncAuditTime);
       document.getElementById('auditTimeInput').addEventListener('input', syncAuditTime);
-      // 密碼驗證表單與登出事件
-      document.getElementById('toggleAuthPwdBtn').addEventListener('click', () => {
+      // 密碼驗證表單與登出事件（防重複點擊鎖定）
+      function setLoginSubmitting(submitting) {
+        state.isLoggingIn = Boolean(submitting);
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const submitLabel = document.getElementById('authSubmitLabel');
         const input = document.getElementById('authPasswordInput');
-        input.type = input.type === 'password' ? 'text' : 'password';
-      });
+        if (submitBtn) {
+          submitBtn.disabled = state.isLoggingIn;
+          submitBtn.classList.toggle('pointer-events-none', state.isLoggingIn);
+        }
+        if (submitLabel) {
+          submitLabel.textContent = state.isLoggingIn ? '驗證中...' : '登入系統';
+        }
+        if (input) {
+          input.disabled = state.isLoggingIn;
+        }
+      }
 
       document.getElementById('authForm').addEventListener('submit', async e => {
         e.preventDefault();
+        if (state.isLoggingIn) return;
         const input = document.getElementById('authPasswordInput');
         const pwd = input.value.trim();
-        const submitBtn = document.getElementById('authSubmitBtn');
-        const submitLabel = document.getElementById('authSubmitLabel');
 
         setAuthError('');
         if (!pwd) {
@@ -2179,8 +2217,8 @@
           return;
         }
 
-        submitBtn.disabled = true;
-        submitLabel.textContent = '驗證中...';
+        setLoginSubmitting(true);
+        showLoadingOverlay('驗證中...', '正在確認同仁密碼');
         try {
           let result;
           if (isGasNativeEnv()) {
@@ -2197,15 +2235,17 @@
           }
 
           input.value = '';
+          setLoginSubmitting(false);
           await completeAuthentication(verifiedName, result.token);
           showToast(`歡迎回來，${verifiedName}！`, 'success');
         } catch (err) {
+          hideLoadingOverlay();
+          setLoginSubmitting(false);
           setAuthError(err.message || '系統連線失敗，請稍後再試。');
-          input.focus();
-          input.select();
-        } finally {
-          submitBtn.disabled = false;
-          submitLabel.textContent = '驗證進入';
+          setTimeout(() => {
+            input.focus();
+            input.select();
+          }, 30);
         }
       });
 
@@ -2526,8 +2566,12 @@
       });
     }
 
-    function showLoadingOverlay() {
+    function showLoadingOverlay(title = '資料同步中，請稍候😉', subText = '資料讀取完畢後即可開始操作') {
       const el = document.getElementById('loadingOverlay');
+      const titleEl = document.getElementById('loadingText');
+      const subEl = document.getElementById('loadingSubText');
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subText;
       if (el) el.classList.remove('hidden');
     }
 
@@ -2555,7 +2599,6 @@
       const overlay = document.getElementById('authOverlay');
       if (overlay) {
         overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
       }
 
       state.selectedStoreId = '';
@@ -2623,35 +2666,46 @@
         cloudSetupWrap.classList.toggle('hidden', isGasNativeEnv() || Boolean(state.gasUrl));
       }
 
-      // 檢查本次瀏覽器工作階段憑證，並向後端確認 6 小時 Session 仍有效
+      // 同一畫面重新整理：若具備 6 小時工作階段憑證，不跳回登入畫面，直接顯示「自動登入中」並同步整理資料
       const sessionToken = safeSessionGet(SESSION_KEY_AUTH_TOKEN, '');
+      const savedSessionUser = safeSessionGet(SESSION_KEY_AUTH_USER, '');
       if (sessionToken && (isGasNativeEnv() || state.gasUrl)) {
+        state.authToken = sessionToken;
+        showLoadingOverlay('自動登入中', '正在同步整理最新資料...');
         (async () => {
           try {
-            const chk = isGasNativeEnv()
-              ? await callGasNative('checkAuditorSession', sessionToken)
-              : await callGasApi(state.gasUrl, 'checkSession', { token: sessionToken }, 'POST');
-            const verifiedName = (chk && (chk.name || (chk.user && chk.user.name))) || '';
-            if (chk && chk.ok && verifiedName) {
-              await completeAuthentication(verifiedName, sessionToken);
+            const data = await fetchPeriodFromGas(state.period, { suppressUnauthorized: true, silentToast: true });
+            const verifiedName = (data && data.user && data.user.name) || savedSessionUser || '';
+            if (data && data.ok && verifiedName) {
+              state.isAuthenticated = true;
+              state.inspector = verifiedName;
+              safeSessionSet(SESSION_KEY_AUTH_USER, verifiedName);
+              safeStorageSet(STORAGE_KEY_INSPECTOR, verifiedName);
+              document.getElementById('headerUserName').textContent = verifiedName;
+              const badge = document.getElementById('headerUserBadge');
+              if (badge) {
+                badge.classList.remove('hidden');
+                badge.classList.add('inline-flex');
+              }
+              const inspEl = document.getElementById('inspectorDisplay');
+              if (inspEl) inspEl.value = verifiedName;
+              if (state.draft) state.draft.inspector = verifiedName;
+              const overlay = document.getElementById('authOverlay');
+              if (overlay) overlay.classList.add('hidden');
+              hideLoadingOverlay();
               return;
             }
           } catch (e) {}
+          hideLoadingOverlay();
           clearSensitiveSessionState();
           const overlay = document.getElementById('authOverlay');
-          if (overlay) {
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-          }
+          if (overlay) overlay.classList.remove('hidden');
           setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
         })();
       } else {
         clearSensitiveSessionState();
         const overlay = document.getElementById('authOverlay');
-        if (overlay) {
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
-        }
+        if (overlay) overlay.classList.remove('hidden');
         setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
       }
     }
