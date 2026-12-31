@@ -11,6 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E293B'/%3E%3Cpath d='M22 18h6l3 8-4 3a20 20 0 0 0 8 8l3-4 8 3v6a4 4 0 0 1-4 4C27 46 18 37 18 22a4 4 0 0 1 4-4z' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -116,11 +117,11 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col overflow-x-hidden">
 
-  <!-- 密碼驗證登入畫面（維持電話檢視色系，配置與「服務稽核排程平台」一致；預設 hidden 避免重整閃現） -->
+  <!-- Google 帳號認證登入畫面（維持電話檢視色系，配置與「服務稽核排程平台」一致；預設 hidden 避免重整閃現） -->
   <div id="authOverlay" class="fixed inset-0 z-50 bg-[#F7F5F0]/95 backdrop-blur-sm flex flex-col justify-between px-4 py-10 hidden">
     <div class="flex-1 flex items-center justify-center">
       <div class="w-full max-w-sm bg-white border border-warm-200 rounded-2xl shadow-sm p-8 animate-fade-in">
-        <div class="flex items-center justify-center gap-3 mb-7">
+        <div class="flex items-center justify-center gap-3 mb-6">
           <div class="w-10 h-10 rounded-xl bg-[#1E293B] flex items-center justify-center shadow-sm shrink-0">
             <i data-lucide="phone-call" class="w-5 h-5 text-white"></i>
           </div>
@@ -129,39 +130,37 @@
           </h2>
         </div>
 
-        <form id="authForm" class="space-y-4">
-          <div>
-            <label for="authPasswordInput" class="block text-xs font-semibold text-[#5E544C] mb-1.5 text-center">
-              SEOE Team 同仁密碼
-            </label>
-            <input
-              id="authPasswordInput"
-              type="tel"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              autocomplete="off"
-              placeholder="請輸入密碼"
-              style="-webkit-text-security: disc;"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-warm-200 bg-warm-50 text-base sm:text-sm text-warm-900 text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-burgundy-600/30 focus:border-burgundy-700"
-            />
+        <div class="space-y-4">
+          <p class="text-xs font-medium text-[#5E544C] text-center leading-relaxed">
+            請使用已登錄於「總部稽核人員」名單之 Google 帳號進行登入驗證
+          </p>
+
+          <div id="googleAuthLoadingWrap" class="flex items-center justify-center gap-2 py-2.5 text-xs text-[#8E847A]">
+            <span class="w-4 h-4 border-2 border-burgundy-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+            <span id="googleAuthLoadingText">正在同步 Google 登入元件，請稍候...</span>
           </div>
 
-          <p id="authErrorText" class="text-xs text-rose-600 text-center hidden"></p>
+          <div id="googleSignInBtnWrap" class="flex justify-center min-h-[44px]"></div>
 
-          <button
-            id="authSubmitBtn"
-            type="submit"
-            class="w-full py-2.5 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors shadow-sm"
-          >
-            <span id="authSubmitLabel">登入系統</span>
-          </button>
+          <div id="googleAuthRetryWrap" class="hidden text-center">
+            <button
+              id="googleAuthRetryBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-warm-200 bg-warm-50 hover:bg-warm-100 text-xs font-semibold text-warm-900 transition-colors"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              重新載入 Google 登入按鈕
+            </button>
+          </div>
+
+          <p id="authErrorText" class="text-xs text-rose-600 text-center leading-relaxed hidden"></p>
 
           <div id="authCloudSetupWrap" class="hidden text-center pt-1">
             <button id="authOpenSettingsBtn" type="button" class="text-xs font-medium text-burgundy-700 hover:underline">
               尚未連線至雲端清單？點此設定 GAS 網址
             </button>
           </div>
-        </form>
+        </div>
       </div>
     </div>
 
@@ -603,6 +602,7 @@
     const STORAGE_KEY_GAS_URL = 'hilai_phone_audit_gas_url_v1';
     const STORAGE_KEY_INSPECTOR = 'hilai_phone_audit_inspector_v1';
     const STORAGE_KEY_MASTER_CACHE = 'hilai_phone_audit_master_cache_v1';
+    const STORAGE_KEY_GOOGLE_CLIENT_ID = 'hilai_phone_audit_google_client_id_v1';
     const SESSION_KEY_AUTH_USER = 'hilai_phone_audit_auth_user_v1';
     const SESSION_KEY_AUTH_TOKEN = 'hilai_phone_audit_auth_token_v1';
 
@@ -644,6 +644,8 @@
       isAuthenticated: false,
       authToken: '',
       isLoggingIn: false,
+      googleClientId: '',
+      gisInitializedClientId: '',
       recordsByPeriod: {}, // { '2026_11-12': { storeId: { brand, store, datetime, answers, notes, inspector } } }
       storesByPeriod: {},  // { '2026_11-12': [ { id, brand, store, region }, ... ] } 依各期試算表實際清單呈現
       draft: null, // 當前表單編輯中草稿
@@ -1095,11 +1097,155 @@
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
       }
-      setAuthError(msg || '登入已逾時，請重新輸入密碼。');
-      const inp = document.getElementById('authPasswordInput');
-      if (inp) {
-        inp.value = '';
-        setTimeout(() => inp.focus(), 60);
+      setAuthError(msg || '登入已逾時，請重新使用 Google 帳號登入。');
+      ensureGoogleAuthReady();
+    }
+
+    function setGoogleAuthLoading(show, text = '正在同步 Google 登入元件，請稍候...') {
+      const wrap = document.getElementById('googleAuthLoadingWrap');
+      const textEl = document.getElementById('googleAuthLoadingText');
+      if (textEl) textEl.textContent = text;
+      if (wrap) wrap.classList.toggle('hidden', !show);
+    }
+
+    function setGoogleAuthRetryVisible(show) {
+      const wrap = document.getElementById('googleAuthRetryWrap');
+      if (wrap) wrap.classList.toggle('hidden', !show);
+    }
+
+    async function handleGoogleCredentialResponse(response) {
+      if (state.isLoggingIn) return;
+      const idToken = response && response.credential ? String(response.credential).trim() : '';
+      if (!idToken) {
+        setAuthError('未取得 Google 登入憑證，請重新點擊登入。');
+        return;
+      }
+
+      state.isLoggingIn = true;
+      setAuthError('');
+      showLoadingOverlay('Google 帳號驗證中...', '正在核對總部稽核人員授權名單');
+      try {
+        let result;
+        if (isGasNativeEnv()) {
+          result = await callGasNative('verifyGoogleLogin', idToken);
+        } else if (state.gasUrl) {
+          result = await callGasApi(state.gasUrl, 'verifyGoogleLogin', { idToken }, 'POST');
+        } else {
+          result = { ok: false, error: '尚未連線至雲端清單，請於 GAS 網頁應用程式開啟或先設定 GAS 網址' };
+        }
+
+        const verifiedName = (result && (result.name || (result.user && result.user.name))) || '';
+        if (!result || !result.ok || !verifiedName || !result.token) {
+          throw new Error((result && (result.message || result.error)) || 'Google 帳號驗證失敗，請確認是否已登錄於總部稽核人員名單。');
+        }
+
+        state.isLoggingIn = false;
+        await completeAuthentication(verifiedName, result.token);
+        showToast(`歡迎回來，${verifiedName}！`, 'success');
+      } catch (err) {
+        hideLoadingOverlay();
+        state.isLoggingIn = false;
+        setAuthError(err.message || '系統連線失敗，請稍後再試。');
+      }
+    }
+
+    function waitForGsiAndRender(clientId, attempt = 0) {
+      const btnWrap = document.getElementById('googleSignInBtnWrap');
+      if (!btnWrap || !clientId) return;
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        try {
+          if (state.gisInitializedClientId !== clientId) {
+            window.google.accounts.id.initialize({
+              client_id: clientId,
+              callback: handleGoogleCredentialResponse,
+              auto_select: false,
+              cancel_on_tap_outside: true
+            });
+            state.gisInitializedClientId = clientId;
+          }
+          btnWrap.innerHTML = '';
+          window.google.accounts.id.renderButton(btnWrap, {
+            theme: 'outline',
+            size: 'large',
+            type: 'standard',
+            shape: 'pill',
+            text: 'signin_with',
+            width: 280,
+            locale: 'zh_TW'
+          });
+          setGoogleAuthLoading(false);
+          setGoogleAuthRetryVisible(false);
+        } catch (err) {
+          setGoogleAuthLoading(false);
+          setGoogleAuthRetryVisible(true);
+          setAuthError('Google 登入按鈕初始化失敗，請點擊下方重新載入。');
+        }
+        return;
+      }
+      if (attempt >= 65) {
+        setGoogleAuthLoading(false);
+        setGoogleAuthRetryVisible(true);
+        setAuthError('無法載入 Google 登入元件，請確認網路連線後點擊重新載入。');
+        return;
+      }
+      setTimeout(() => waitForGsiAndRender(clientId, attempt + 1), 150);
+    }
+
+    async function fetchGoogleOAuthClientIdFromGas() {
+      let res;
+      if (isGasNativeEnv()) {
+        res = await callGasNative('apiGetAuthConfig');
+      } else if (state.gasUrl) {
+        res = await callGasApi(state.gasUrl, 'getAuthConfig', {}, 'GET');
+      } else {
+        return '';
+      }
+      const cid = (res && res.googleOAuthClientId) ? String(res.googleOAuthClientId).trim() : '';
+      if (cid) {
+        state.googleClientId = cid;
+        safeStorageSet(STORAGE_KEY_GOOGLE_CLIENT_ID, cid);
+      }
+      return cid;
+    }
+
+    async function ensureGoogleAuthReady(forceRefresh = false) {
+      if (!isGasNativeEnv() && !state.gasUrl) {
+        setGoogleAuthLoading(false);
+        setGoogleAuthRetryVisible(false);
+        setAuthError('尚未連線至雲端清單，請先設定 GAS 網址。');
+        return;
+      }
+
+      const cachedId = !forceRefresh ? (state.googleClientId || safeStorageGet(STORAGE_KEY_GOOGLE_CLIENT_ID, '') || '') : '';
+      if (cachedId) {
+        state.googleClientId = cachedId;
+        setGoogleAuthLoading(true, '正在載入 Google 登入按鈕...');
+        setGoogleAuthRetryVisible(false);
+        waitForGsiAndRender(cachedId);
+        // 背景靜默比對後端最新 Client ID，避免日後更換 Client ID 時快取過期
+        fetchGoogleOAuthClientIdFromGas().then(latestId => {
+          if (latestId && latestId !== cachedId) {
+            waitForGsiAndRender(latestId);
+          }
+        }).catch(() => {});
+        return;
+      }
+
+      setGoogleAuthLoading(true, '正在同步系統設定與 Google 登入元件...');
+      setGoogleAuthRetryVisible(false);
+      try {
+        const cid = await fetchGoogleOAuthClientIdFromGas();
+        if (!cid) {
+          setGoogleAuthLoading(false);
+          setGoogleAuthRetryVisible(true);
+          setAuthError('後端尚未設定 GOOGLE_OAUTH_CLIENT_ID，請先至 GAS「專案設定 → 指令碼屬性」完成設定。');
+          return;
+        }
+        waitForGsiAndRender(cid);
+      } catch (err) {
+        setGoogleAuthLoading(false);
+        setGoogleAuthRetryVisible(true);
+        setAuthError('同步系統設定失敗，請稍候點擊重新載入。');
       }
     }
 
@@ -2187,79 +2333,29 @@
       document.getElementById('auditTimeInput').addEventListener('change', syncAuditTime);
       document.getElementById('auditTimeInput').addEventListener('input', syncAuditTime);
       // 密碼驗證表單與登出事件（防重複點擊鎖定）
-      function setLoginSubmitting(submitting) {
-        state.isLoggingIn = Boolean(submitting);
-        const submitBtn = document.getElementById('authSubmitBtn');
-        const submitLabel = document.getElementById('authSubmitLabel');
-        const input = document.getElementById('authPasswordInput');
-        if (submitBtn) {
-          submitBtn.disabled = state.isLoggingIn;
-          submitBtn.classList.toggle('pointer-events-none', state.isLoggingIn);
-        }
-        if (submitLabel) {
-          submitLabel.textContent = state.isLoggingIn ? '驗證中...' : '登入系統';
-        }
-        if (input) {
-          input.disabled = state.isLoggingIn;
-        }
+      const retryBtn = document.getElementById('googleAuthRetryBtn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          setAuthError('');
+          ensureGoogleAuthReady(true);
+        });
       }
-
-      document.getElementById('authForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        if (state.isLoggingIn) return;
-        const input = document.getElementById('authPasswordInput');
-        const pwd = input.value.trim();
-
-        setAuthError('');
-        if (!pwd) {
-          setAuthError('請輸入 SEOE Team 同仁密碼。');
-          input.focus();
-          return;
-        }
-
-        setLoginSubmitting(true);
-        showLoadingOverlay('驗證中...', '正在確認同仁密碼');
-        try {
-          let result;
-          if (isGasNativeEnv()) {
-            result = await callGasNative('verifyAuditorLogin', pwd);
-          } else if (state.gasUrl) {
-            result = await callGasApi(state.gasUrl, 'verifyPassword', { password: pwd }, 'POST');
-          } else {
-            result = { ok: false, error: '尚未連線至雲端清單，請於 GAS 網頁應用程式開啟或先設定 GAS 網址' };
-          }
-
-          const verifiedName = (result && (result.name || (result.user && result.user.name))) || '';
-          if (!result || !result.ok || !verifiedName || !result.token) {
-            throw new Error((result && (result.message || result.error)) || '密碼錯誤，請重新輸入。');
-          }
-
-          input.value = '';
-          setLoginSubmitting(false);
-          await completeAuthentication(verifiedName, result.token);
-          showToast(`歡迎回來，${verifiedName}！`, 'success');
-        } catch (err) {
-          hideLoadingOverlay();
-          setLoginSubmitting(false);
-          setAuthError(err.message || '系統連線失敗，請稍後再試。');
-          setTimeout(() => {
-            input.focus();
-            input.select();
-          }, 30);
-        }
-      });
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         const oldToken = state.authToken;
         clearSensitiveSessionState();
         setAuthError('');
+        try {
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.disableAutoSelect();
+          }
+        } catch (e) {}
         const overlay = document.getElementById('authOverlay');
         if (overlay) {
           overlay.classList.remove('hidden');
           overlay.classList.add('flex');
         }
-        document.getElementById('authPasswordInput').value = '';
-        setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+        ensureGoogleAuthReady();
 
         if (oldToken) {
           try {
@@ -2556,8 +2652,15 @@
           if (cloudSetupWrap) cloudSetupWrap.classList.add('hidden');
           settingsModal.classList.add('hidden');
           showToast(`連線成功：${data.spreadsheetTitle || '服務稽核_電話檢視'}`, 'success');
+          if (data.googleOAuthClientId) {
+            state.googleClientId = String(data.googleOAuthClientId).trim();
+            safeStorageSet(STORAGE_KEY_GOOGLE_CLIENT_ID, state.googleClientId);
+          }
           if (state.isAuthenticated) {
             await fetchPeriodFromGas(state.period);
+          } else {
+            setAuthError('');
+            ensureGoogleAuthReady(true);
           }
         } catch (err) {
           gasStatusBox.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200';
@@ -2699,14 +2802,20 @@
           hideLoadingOverlay();
           clearSensitiveSessionState();
           const overlay = document.getElementById('authOverlay');
-          if (overlay) overlay.classList.remove('hidden');
-          setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
+          if (overlay) {
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+          }
+          ensureGoogleAuthReady();
         })();
       } else {
         clearSensitiveSessionState();
         const overlay = document.getElementById('authOverlay');
-        if (overlay) overlay.classList.remove('hidden');
-        setTimeout(() => document.getElementById('authPasswordInput').focus(), 80);
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+        ensureGoogleAuthReady();
       }
     }
 
